@@ -19,26 +19,38 @@
     "./outsideAccounts": {
       "types": "./src/outsideAccounts.ts",
       "default": "./src/outsideAccounts.ts"
+    },
+    "./DateField": {
+      "types": "./src/DateField.tsx",
+      "default": "./src/DateField.tsx"
     }
   },
   "files": [
     "src"
   ],
   "scripts": {
-    "test": "tsx src/nameHelper.selftest.ts && tsx src/gateCodes.selftest.ts && tsx src/outsideAccounts.selftest.ts"
+    "test": "tsx src/nameHelper.selftest.ts && tsx src/gateCodes.selftest.ts && tsx src/outsideAccounts.selftest.ts && tsx src/DateField.selftest.tsx"
   },
   "devDependencies": {
     "tsx": "^4.23.15",
     "typescript": "^6.0.3",
     "luxon": "^3.7.2",
     "@types/luxon": "^3.7.1",
-    "@types/node": "^22.0.0"
+    "@types/node": "^22.0.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0"
   },
   "peerDependencies": {
-    "luxon": "^3.4.4"
+    "luxon": "^3.4.4",
+    "react": "^19.0.0"
   },
   "peerDependenciesMeta": {
     "luxon": {
+      "optional": true
+    },
+    "react": {
       "optional": true
     }
   }

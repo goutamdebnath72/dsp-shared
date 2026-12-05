@@ -2,7 +2,7 @@
 
 Code that the **DSP Intranet**, **ESS** and **IMS** share, kept in ONE place, so a change here reaches both apps and nobody has to hunt for a second copy.
 
-Today it holds four files:
+Today it holds five files:
 
 | File | What it does | Used by |
 |---|---|---|
@@ -10,6 +10,7 @@ Today it holds four files:
 | `src/gateCodes.ts` | the one-time codes of the intranet's application buttons: make a code, keep only its SHA-256 for 60 seconds, redeem it ONCE (the store is each app's own) | ESS (`/api/gate`, `/enter`) and IMS (`app/api/gate`, `app/enter`) |
 | `src/outsideAccounts.ts` | the logins that are not a DSP employee's: the two vendors' shared logins (`network.amc`, `biometric.amc`) and their roles, which may open IMS only and never the intranet, ESS or the intranet's buttons; and the retired department logins `telecom` and `etl`, which nobody may use (a DSP employee who works in Telecom or ETL is not one of them) | IMS (the password check and the gate), ESS (sign-in and gate) |
 | `src/gateConfig.ts` | which web origin (the intranet's, `INTRANET_ORIGIN`) may ask an app for a code | the same two doors |
+| `src/DateField.tsx` | a date field whose calendar button OPENS AND CLOSES the calendar (the browser's own icon only opens it): one React component, no Tailwind class and no icon library in it, so it looks right under any app; `className` dresses the input, `compact` is for small fields | the intranet (date tool, employee, circular and access-log panels) and ESS (medical bill). IMS's own pickers (MUI and the Radix one) already toggle |
 
 ## Changing something
 1. Edit the file **here** (and nowhere else).
@@ -23,6 +24,6 @@ The one thing still kept by hand: the intranet's SQL function `public.name_prefi
 ```ts
 import { getFriendlyFirstName, getInitials } from "dsp-shared/nameHelper";
 ```
-The package ships TypeScript source, so the app's `next.config.js` lists it in `transpilePackages: ["dsp-shared"]`. `gateCodes` needs `luxon` in the app (it takes and gives Luxon DateTimes).
+The package ships TypeScript source, so the app's `next.config.js` lists it in `transpilePackages: ["dsp-shared"]`. `gateCodes` needs `luxon` in the app (it takes and gives Luxon DateTimes). `DateField` needs only `react` (`import DateField from "dsp-shared/DateField";`).
 
 This repo is public on purpose: it holds only the name rules, and a public repo installs on Vercel with no access token.
