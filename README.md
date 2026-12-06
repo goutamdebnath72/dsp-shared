@@ -2,7 +2,7 @@
 
 Code that the **DSP Intranet**, **ESS** and **IMS** share, kept in ONE place, so a change here reaches both apps and nobody has to hunt for a second copy.
 
-Today it holds five files:
+Today it holds these files (the first five are rules and logic, the rest are the pieces of the top bar that ESS and IMS share):
 
 | File | What it does | Used by |
 |---|---|---|
@@ -11,6 +11,12 @@ Today it holds five files:
 | `src/outsideAccounts.ts` | the logins that are not a DSP employee's: the two vendors' shared logins (`network.amc`, `biometric.amc`) and their roles, which may open IMS only and never the intranet, ESS or the intranet's buttons; and the retired department logins `telecom` and `etl`, which nobody may use (a DSP employee who works in Telecom or ETL is not one of them) | IMS (the password check and the gate), ESS (sign-in and gate) |
 | `src/gateConfig.ts` | which web origin (the intranet's, `INTRANET_ORIGIN`) may ask an app for a code | the same two doors |
 | `src/DateField.tsx` | a date field whose calendar button OPENS AND CLOSES the calendar (the browser's own icon only opens it): one React component, no Tailwind class and no icon library in it, so it looks right under any app; `className` dresses the input, `compact` is for small fields | the intranet (date tool, employee, circular and access-log panels) and ESS (medical bill). IMS's own pickers (MUI and the Radix one) already toggle |
+| `src/ThemeToggle.tsx`, `src/theme.ts` | the light/dark button and the theme rules (cookie name, `resolveTheme`, the head script) | ESS and IMS, sign-in page and header |
+| `src/AccountMenu.tsx`, `src/HeaderActions.tsx`, `src/UserAvatar.tsx` | the top-bar right end: [light/dark button][picture + name + menu]; the human-shaped icon is the default avatar, pressing it picks the person's own picture | IMS and ESS |
+| `src/AvatarPicker.tsx`, `src/avatarPicture.ts`, `src/AvatarCropper.tsx`, `src/avatarCrop.ts` | choosing the person's picture with no look of its own (file chooser, then the "drag your photo into the round window" screen: drag, wheel, slider, arrow keys; saved to the server), its tested arithmetic | AccountMenu, the intranet's top bar, ESS's profile page |
+| `src/queryRows.ts` | `rowsOf(result)`: the rows of a TypeORM `query()` answer in one shape (an UPDATE/DELETE answers `[rows, count]`; reading it as plain rows broke IMS's one-time code) | the gate code stores of ESS and IMS, ESS delegate revoke, intranet admin store, profilePictureRoute |
+| `src/profilePicture.ts`, `src/profilePictureRoute.ts`, `src/sameOrigin.ts` | THE ONE PICTURE PER PERSON for all three apps: the checks (real JPEG/PNG/WebP, at most 200 KB) and the GET/POST/DELETE handlers over ONE row of `ess.profile_photo`; each app's `api` route only says who is signed in and how to reach the database. Needs ESS's `sql/22_ess_profile_photo_shared.sql` run once (IMS's database login) | the intranet (`/api/avatar`), ESS (`/api/profile/photo`), IMS (`/api/avatar`) |
+| `src/DropdownMenu.tsx`, `src/Dialog.tsx`, `src/Button.tsx`, `src/cn.ts` | the one dropdown menu, dialog and button (Radix underneath) and the one class joiner | the pieces above, IMS |
 
 ## Changing something
 1. Edit the file **here** (and nowhere else).
@@ -24,6 +30,6 @@ The one thing still kept by hand: the intranet's SQL function `public.name_prefi
 ```ts
 import { getFriendlyFirstName, getInitials } from "dsp-shared/nameHelper";
 ```
-The package ships TypeScript source, so the app's `next.config.js` lists it in `transpilePackages: ["dsp-shared"]`. `gateCodes` needs `luxon` in the app (it takes and gives Luxon DateTimes). `DateField` needs only `react` (`import DateField from "dsp-shared/DateField";`).
+The package ships TypeScript source, so the app's `next.config.js` lists it in `transpilePackages: ["dsp-shared"]`. `gateCodes` needs `luxon` in the app (it takes and gives Luxon DateTimes). The top-bar pieces need `lucide-react` in the app and the app's stylesheet must scan this package for Tailwind classes (`@source "../node_modules/dsp-shared/src";`). `DateField` needs only `react` (`import DateField from "dsp-shared/DateField";`).
 
 This repo is public on purpose: it holds only the name rules, and a public repo installs on Vercel with no access token.

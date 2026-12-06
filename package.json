@@ -23,13 +23,81 @@
     "./DateField": {
       "types": "./src/DateField.tsx",
       "default": "./src/DateField.tsx"
+    },
+    "./cn": {
+      "types": "./src/cn.ts",
+      "default": "./src/cn.ts"
+    },
+    "./theme": {
+      "types": "./src/theme.ts",
+      "default": "./src/theme.ts"
+    },
+    "./ThemeToggle": {
+      "types": "./src/ThemeToggle.tsx",
+      "default": "./src/ThemeToggle.tsx"
+    },
+    "./DropdownMenu": {
+      "types": "./src/DropdownMenu.tsx",
+      "default": "./src/DropdownMenu.tsx"
+    },
+    "./UserAvatar": {
+      "types": "./src/UserAvatar.tsx",
+      "default": "./src/UserAvatar.tsx"
+    },
+    "./avatarPicture": {
+      "types": "./src/avatarPicture.ts",
+      "default": "./src/avatarPicture.ts"
+    },
+    "./AccountMenu": {
+      "types": "./src/AccountMenu.tsx",
+      "default": "./src/AccountMenu.tsx"
+    },
+    "./HeaderActions": {
+      "types": "./src/HeaderActions.tsx",
+      "default": "./src/HeaderActions.tsx"
+    },
+    "./Button": {
+      "types": "./src/Button.tsx",
+      "default": "./src/Button.tsx"
+    },
+    "./Dialog": {
+      "types": "./src/Dialog.tsx",
+      "default": "./src/Dialog.tsx"
+    },
+    "./avatarCrop": {
+      "types": "./src/avatarCrop.ts",
+      "default": "./src/avatarCrop.ts"
+    },
+    "./AvatarCropper": {
+      "types": "./src/AvatarCropper.tsx",
+      "default": "./src/AvatarCropper.tsx"
+    },
+    "./profilePicture": {
+      "types": "./src/profilePicture.ts",
+      "default": "./src/profilePicture.ts"
+    },
+    "./profilePictureRoute": {
+      "types": "./src/profilePictureRoute.ts",
+      "default": "./src/profilePictureRoute.ts"
+    },
+    "./queryRows": {
+      "types": "./src/queryRows.ts",
+      "default": "./src/queryRows.ts"
+    },
+    "./sameOrigin": {
+      "types": "./src/sameOrigin.ts",
+      "default": "./src/sameOrigin.ts"
+    },
+    "./AvatarPicker": {
+      "types": "./src/AvatarPicker.tsx",
+      "default": "./src/AvatarPicker.tsx"
     }
   },
   "files": [
     "src"
   ],
   "scripts": {
-    "test": "tsx src/nameHelper.selftest.ts && tsx src/gateCodes.selftest.ts && tsx src/outsideAccounts.selftest.ts && tsx src/DateField.selftest.tsx"
+    "test": "tsx src/nameHelper.selftest.ts && tsx src/gateCodes.selftest.ts && tsx src/outsideAccounts.selftest.ts && tsx src/DateField.selftest.tsx && tsx src/avatarCrop.selftest.ts && tsx src/profilePicture.selftest.ts && tsx src/profilePictureRoute.selftest.ts && tsx src/queryRows.selftest.ts"
   },
   "devDependencies": {
     "tsx": "^4.23.15",
@@ -40,11 +108,13 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "@types/react": "^19.0.0",
-    "@types/react-dom": "^19.0.0"
+    "@types/react-dom": "^19.0.0",
+    "lucide-react": "^1.87.0"
   },
   "peerDependencies": {
     "luxon": "^3.4.4",
-    "react": "^19.0.0"
+    "react": "^19.0.0",
+    "lucide-react": "*"
   },
   "peerDependenciesMeta": {
     "luxon": {
@@ -52,6 +122,14 @@
     },
     "react": {
       "optional": true
+    },
+    "lucide-react": {
+      "optional": true
     }
+  },
+  "dependencies": {
+    "clsx": "^2.1.1",
+    "tailwind-merge": "^3.7.3",
+    "radix-ui": "^1.8.1"
   }
 }
