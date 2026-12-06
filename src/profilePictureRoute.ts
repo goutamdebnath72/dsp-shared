@@ -9,13 +9,14 @@
 //   export const dynamic = "force-dynamic";
 //   export const GET = handlers.GET; export const POST = handlers.POST; export const DELETE = handlers.DELETE;
 //
-// GET     the picture of the SIGNED-IN person, nobody else's: the ticket comes from whoAmI() (the server-side session), never from the address. No picture gives 404.
+// GET     (to a page or the app's own script only, not to a navigation: pictureGuard.ts) the picture of the SIGNED-IN person, nobody else's: the ticket comes from whoAmI() (the server-side session), never from the address. No picture gives 404.
 // POST    (multipart, one "file") puts or replaces it: a JPEG, PNG or WebP of at most 200 KB, judged by its own first bytes.
 // DELETE  removes it.
 // Both writes are refused for a request from another site, for a read-only session (`readOnly` from whoAmI: ESS's "viewing as another employee"), and past ten a minute; and they are written to the audit trail first when the app gives one.
 // Portability note (Oracle later): the SQL is Postgres (ON CONFLICT, bytea); only createPictureStore changes then.
 
 import { MAX_PICTURE_BYTES, sniffImage } from "./profilePicture";
+import { pictureRouteAllowed, refusePicture } from "./pictureGuard";
 import { rowsOf } from "./queryRows";
 import { sameOrigin } from "./sameOrigin";
 
@@ -115,7 +116,9 @@ export function createPictureRoute(config: PictureRouteConfig) {
     return { who };
   }
 
-  async function GET(): Promise<Response> {
+  async function GET(request: Request): Promise<Response> {
+    // a picture is answered to a page that shows it and to the app's own script, never to the address typed or opened in a new tab (pictureGuard.ts): from there it could be saved
+    if (!pictureRouteAllowed(request.headers)) return refusePicture();
     const who = await config.whoAmI();
     if (!who) return empty(401);
     let picture: { mime: string; bytes: Uint8Array } | null = null;

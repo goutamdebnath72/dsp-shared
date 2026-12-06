@@ -80,6 +80,14 @@
       "types": "./src/profilePictureRoute.ts",
       "default": "./src/profilePictureRoute.ts"
     },
+    "./pictureGuard": {
+      "types": "./src/pictureGuard.ts",
+      "default": "./src/pictureGuard.ts"
+    },
+    "./ImageGuard": {
+      "types": "./src/ImageGuard.tsx",
+      "default": "./src/ImageGuard.tsx"
+    },
     "./queryRows": {
       "types": "./src/queryRows.ts",
       "default": "./src/queryRows.ts"
@@ -97,7 +105,7 @@
     "src"
   ],
   "scripts": {
-    "test": "tsx src/nameHelper.selftest.ts && tsx src/gateCodes.selftest.ts && tsx src/outsideAccounts.selftest.ts && tsx src/DateField.selftest.tsx && tsx src/avatarCrop.selftest.ts && tsx src/profilePicture.selftest.ts && tsx src/profilePictureRoute.selftest.ts && tsx src/queryRows.selftest.ts"
+    "test": "tsx src/nameHelper.selftest.ts && tsx src/gateCodes.selftest.ts && tsx src/outsideAccounts.selftest.ts && tsx src/DateField.selftest.tsx && tsx src/avatarCrop.selftest.ts && tsx src/profilePicture.selftest.ts && tsx src/profilePictureRoute.selftest.ts && tsx src/queryRows.selftest.ts && tsx src/pictureGuard.selftest.ts"
   },
   "devDependencies": {
     "tsx": "^4.23.15",

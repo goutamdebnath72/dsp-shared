@@ -32,14 +32,16 @@ const route = createPictureRoute({
 });
 
 async function main() {
-  ok("nobody signed in: GET 401", (who = null, (await route.GET()).status === 401));
+  const get = (dest?: string) => route.GET(new Request("http://app.test/api/avatar", { headers: dest ? { "sec-fetch-dest": dest } : {} }));
+  ok("nobody signed in: GET 401", (who = null, (await get()).status === 401));
   who = { ticket: "111111" };
-  ok("no picture yet: GET 404", (await route.GET()).status === 404);
+  ok("no picture yet: GET 404", (await get()).status === 404);
 
   ok("a picture is stored (200)", (await route.POST(upload(jpg))).status === 200);
-  const got = await route.GET();
+  const got = await get();
   ok("and read back with its type", got.status === 200 && got.headers.get("content-type") === "image/jpeg" && (await got.arrayBuffer()).byteLength === jpg.length);
-  ok("another person has none: the ticket is the session's, never the request's", (who = { ticket: "222222" }, (await route.GET()).status === 404));
+  ok("the picture is shown to a page (image) and to the app's own script (empty), never to the address typed or opened in a new tab (document, iframe, embed)", (await get("image")).status === 200 && (await get("empty")).status === 200 && (await get("document")).status === 403 && (await get("iframe")).status === 403 && (await get("embed")).status === 403);
+  ok("another person has none: the ticket is the session's, never the request's", (who = { ticket: "222222" }, (await get()).status === 404));
   who = { ticket: "111111" };
   ok("the change is on the audit trail", audited.join() === "profile.photo.set:111111");
 
@@ -54,7 +56,7 @@ async function main() {
   ok("when the audit trail fails nothing is changed (503)", (await route.POST(upload(jpg))).status === 503 && (await createPictureStore(query).get("111111")) !== null);
   auditFails = false;
 
-  ok("the picture is removed", (await route.DELETE(new Request("http://app.test/api/avatar", { method: "DELETE" }))).status === 200 && (await route.GET()).status === 404);
+  ok("the picture is removed", (await route.DELETE(new Request("http://app.test/api/avatar", { method: "DELETE" }))).status === 200 && (await get()).status === 404);
   ok("removing what is not there is still fine", (await route.DELETE(new Request("http://app.test/api/avatar", { method: "DELETE" }))).status === 200);
 
   // ten writes a minute per person
