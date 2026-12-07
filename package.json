@@ -64,6 +64,14 @@
       "types": "./src/Dialog.tsx",
       "default": "./src/Dialog.tsx"
     },
+    "./PictureModal": {
+      "types": "./src/PictureModal.tsx",
+      "default": "./src/PictureModal.tsx"
+    },
+    "./pictureBox": {
+      "types": "./src/pictureBox.ts",
+      "default": "./src/pictureBox.ts"
+    },
     "./avatarCrop": {
       "types": "./src/avatarCrop.ts",
       "default": "./src/avatarCrop.ts"
@@ -105,7 +113,7 @@
     "src"
   ],
   "scripts": {
-    "test": "tsx src/nameHelper.selftest.ts && tsx src/gateCodes.selftest.ts && tsx src/outsideAccounts.selftest.ts && tsx src/DateField.selftest.tsx && tsx src/avatarCrop.selftest.ts && tsx src/profilePicture.selftest.ts && tsx src/profilePictureRoute.selftest.ts && tsx src/queryRows.selftest.ts && tsx src/pictureGuard.selftest.ts"
+    "test": "tsx src/nameHelper.selftest.ts && tsx src/gateCodes.selftest.ts && tsx src/outsideAccounts.selftest.ts && tsx src/DateField.selftest.tsx && tsx src/avatarCrop.selftest.ts && tsx src/profilePicture.selftest.ts && tsx src/profilePictureRoute.selftest.ts && tsx src/queryRows.selftest.ts && tsx src/pictureGuard.selftest.ts && tsx src/pictureBox.selftest.tsx"
   },
   "devDependencies": {
     "tsx": "^4.23.15",

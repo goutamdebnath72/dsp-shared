@@ -1,0 +1,73 @@
+"use client";
+
+// src/PictureModal.tsx   (dsp-shared: the ONE way a picture is enlarged in every app.)
+// Import: import { PictureModal } from "dsp-shared/PictureModal";
+//
+// A click on a picture opens it in a modal ABOVE the current screen, as large as the screen allows and ALWAYS in its own aspect ratio (pictureBox.ts: pure CSS, so it follows the window with no measuring); a click on the picture again, a click
+// outside it, the cross, or Escape closes the modal and the reader is back exactly where he was. Whatever is the picture goes in `children` and fills the box (an <img> with h-full w-full object-contain, and anything drawn over it, such as the red marks of a guide).
+//   * It is a Radix dialog, like every dialog of the apps, so it can be opened from INSIDE another dialog (a guide's pop-up): the two are layered correctly, Escape closes the picture only, and a click on the picture is not "outside" the pop-up behind it.
+//   * The picture is a guarded picture (data-photo, dsp-shared ImageGuard): no right-click, no drag, nothing printed.
+//   * The page behind does not scroll while it is open (Radix), and the focus goes back to the picture that was clicked (also after Escape).
+//   * Nothing here knows the app: sizes are rem and the picture's own pixels; colours are the layer's own (dark).
+
+import * as React from "react";
+import { Dialog as RadixDialog } from "radix-ui";
+import { X } from "lucide-react";
+import { cn } from "./cn";
+import { pictureBoxStyle, type PictureBoxOptions } from "./pictureBox";
+
+export interface PictureModalProps extends PictureBoxOptions {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  /** The picture's own size in pixels: only its shape (and, for a small picture, how far it may be enlarged) is used. */
+  width: number;
+  height: number;
+  /** The line above the picture: what it shows. Always present for screen readers (hidden when not given). */
+  title?: React.ReactNode;
+  /** The line under the picture. */
+  caption?: React.ReactNode;
+  /** The picture itself, filling its box. */
+  children: React.ReactNode;
+  /** Said to the reader under the caption (default: how to close). */
+  hint?: React.ReactNode;
+}
+
+export const PICTURE_MODAL_HINT = "Click the picture to close";
+
+export function PictureModal({ open, onOpenChange, width, height, title, caption, children, hint = PICTURE_MODAL_HINT, maxScale, reserveRem, marginRem }: PictureModalProps) {
+  const close = () => onOpenChange(false);
+  // A dialog with no trigger of its own would leave the focus on the page's body when it closes (and the pop-up behind it would lose its place): I note what had the focus when the picture opened and give it back.
+  const opener = React.useRef<Element | null>(null);
+  return (
+    <RadixDialog.Root open={open} onOpenChange={onOpenChange}>
+      <RadixDialog.Portal>
+        <RadixDialog.Overlay data-picture-modal-overlay className="fixed inset-0 z-[100] bg-black/85 backdrop-blur-sm data-[state=open]:animate-[rise_0.18s_ease-out]" />
+        <RadixDialog.Content
+          data-picture-modal
+          aria-describedby={undefined}
+          onOpenAutoFocus={() => { opener.current = document.activeElement; }}
+          onCloseAutoFocus={(e) => { e.preventDefault(); (opener.current as HTMLElement | null)?.focus?.(); }}
+          onClick={close}
+          className="fixed inset-0 z-[101] flex cursor-zoom-out flex-col items-center justify-center gap-2.5 p-4 text-white focus:outline-none"
+        >
+          <div className="flex w-full max-w-[min(100%,90rem)] shrink-0 items-center justify-between gap-3">
+            <RadixDialog.Title className={cn("min-w-0 text-sm font-bold leading-snug text-sky-200", !title && "sr-only")}>{title ?? "Picture"}</RadixDialog.Title>
+            <RadixDialog.Close
+              aria-label="Close the picture"
+              data-picture-modal-close
+              onClick={(e) => { e.stopPropagation(); close(); }}
+              className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full bg-white/10 text-white transition hover:bg-white/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            >
+              <X className="size-5" />
+            </RadixDialog.Close>
+          </div>
+          <div data-photo="picture-modal" data-picture-modal-box className="relative shrink-0 overflow-hidden rounded-lg shadow-2xl" style={pictureBoxStyle(width, height, { maxScale, reserveRem, marginRem })}>
+            {children}
+          </div>
+          {caption && <p className="max-w-[min(100%,60rem)] shrink-0 text-center text-xs leading-snug text-slate-200">{caption}</p>}
+          {hint && <p className="shrink-0 rounded-full bg-black/40 px-3 py-1 text-center text-[0.6875rem] text-white/75">{hint}</p>}
+        </RadixDialog.Content>
+      </RadixDialog.Portal>
+    </RadixDialog.Root>
+  );
+}
