@@ -1,6 +1,6 @@
 {
   "name": "dsp-shared",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Code that the DSP Intranet, ESS and IMS share, kept in ONE place so a change reaches every app.",
   "type": "module",
   "exports": {
@@ -64,6 +64,9 @@
       "types": "./src/Dialog.tsx",
       "default": "./src/Dialog.tsx"
     },
+    "./webpackFresh": {
+      "default": "./src/webpackFresh.cjs"
+    },
     "./loginSettle": {
       "types": "./src/loginSettle.tsx",
       "default": "./src/loginSettle.tsx"
@@ -117,7 +120,7 @@
     "src"
   ],
   "scripts": {
-    "test": "tsx src/nameHelper.selftest.ts && tsx src/gateCodes.selftest.ts && tsx src/outsideAccounts.selftest.ts && tsx src/DateField.selftest.tsx && tsx src/avatarCrop.selftest.ts && tsx src/profilePicture.selftest.ts && tsx src/profilePictureRoute.selftest.ts && tsx src/queryRows.selftest.ts && tsx src/pictureGuard.selftest.ts && tsx src/pictureBox.selftest.tsx && tsx src/loginSettle.selftest.tsx"
+    "test": "tsx src/nameHelper.selftest.ts && tsx src/gateCodes.selftest.ts && tsx src/outsideAccounts.selftest.ts && tsx src/DateField.selftest.tsx && tsx src/avatarCrop.selftest.ts && tsx src/profilePicture.selftest.ts && tsx src/profilePictureRoute.selftest.ts && tsx src/queryRows.selftest.ts && tsx src/pictureGuard.selftest.ts && tsx src/pictureBox.selftest.tsx && tsx src/loginSettle.selftest.tsx && node src/webpackFresh.selftest.cjs"
   },
   "devDependencies": {
     "tsx": "^4.23.15",
