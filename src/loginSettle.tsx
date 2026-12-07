@@ -1,6 +1,6 @@
 // src/loginSettle.tsx   (dsp-shared)
 //
-// THE SLIGHT SETTLE OF A SIGN-IN PAGE WHEN IT ARRIVES. When a sign-in page opens (typed address, redirect, or the reload after a log out), its parts do not simply appear: they land with a small, quick shake that dies away in about half a second.
+// THE SLIGHT SETTLE OF A SIGN-IN PAGE WHEN IT ARRIVES. When a sign-in page opens (typed address, redirect, or the reload after a log out), its parts do not simply appear: they land with a small, quick shake from side to side that dies away in about half a second.
 // IMS's sign-in page had it by accident (the page is drawn by the browser first and its fonts arrive a moment later); this module makes it a property of the page, the same in IMS and ESS, and one place to tune:
 //   <LoginSettleStyle />                      once on the page: puts the @keyframes on it (and switches the shake off for any part that carries the style, for a person who asked their system for less motion)
 //   style={loginSettleStyle()}                on each part that settles (the text block, the card). No wrapper element is added, so no layout changes.
@@ -11,7 +11,7 @@
 import type { CSSProperties } from "react";
 
 export interface LoginSettleOptions {
-  /** How far the part starts from its place, in rem; the shake dies away from this. */
+  /** How far the part starts to the side of its place, in rem; the shake dies away from this. */
   distanceRem?: number;
   /** How long the whole shake lasts. */
   durationMs?: number;
@@ -19,16 +19,17 @@ export interface LoginSettleOptions {
   delayMs?: number;
 }
 
-export const LOGIN_SETTLE_DEFAULTS = { distanceRem: 0.2, durationMs: 520, delayMs: 0 } as const;
+export const LOGIN_SETTLE_DEFAULTS = { distanceRem: 0.3, durationMs: 560, delayMs: 0 } as const;
 export const LOGIN_SETTLE_NAME = "dsp-login-settle";
 
-/** The keyframes. The part starts --dsp-settle-y below its place and --dsp-settle-x beside it, swings past it to the other side, and comes back each time by less, until it rests. */
+/** The keyframes. The part starts --dsp-settle-d to the right of its place, swings to the left of it, then right again, each time by less, until it rests: a shake from side to side only (no up and down, so nothing seems to drop or lift). */
 export const LOGIN_SETTLE_CSS = `
 @keyframes ${LOGIN_SETTLE_NAME} {
-  0%   { transform: translate3d(calc(var(--dsp-settle-d) * 0.5), var(--dsp-settle-d), 0); }
-  30%  { transform: translate3d(calc(var(--dsp-settle-d) * -0.35), calc(var(--dsp-settle-d) * -0.55), 0); }
-  55%  { transform: translate3d(calc(var(--dsp-settle-d) * 0.2), calc(var(--dsp-settle-d) * 0.25), 0); }
-  80%  { transform: translate3d(calc(var(--dsp-settle-d) * -0.06), calc(var(--dsp-settle-d) * -0.08), 0); }
+  0%   { transform: translate3d(var(--dsp-settle-d), 0, 0); }
+  22%  { transform: translate3d(calc(var(--dsp-settle-d) * -0.8), 0, 0); }
+  44%  { transform: translate3d(calc(var(--dsp-settle-d) * 0.55), 0, 0); }
+  64%  { transform: translate3d(calc(var(--dsp-settle-d) * -0.3), 0, 0); }
+  82%  { transform: translate3d(calc(var(--dsp-settle-d) * 0.12), 0, 0); }
   100% { transform: none; }
 }
 @media (prefers-reduced-motion: reduce) { [style*="${LOGIN_SETTLE_NAME}"] { animation: none !important; } }
@@ -39,7 +40,7 @@ export function loginSettleStyle(options: LoginSettleOptions = {}): CSSPropertie
   const { distanceRem, durationMs, delayMs } = { ...LOGIN_SETTLE_DEFAULTS, ...options };
   return {
     "--dsp-settle-d": `${distanceRem}rem`,
-    animation: `${LOGIN_SETTLE_NAME} ${durationMs}ms cubic-bezier(0.22, 0.61, 0.36, 1) ${delayMs}ms backwards`,
+    animation: `${LOGIN_SETTLE_NAME} ${durationMs}ms ease-in-out ${delayMs}ms backwards`,
   } as CSSProperties;
 }
 
