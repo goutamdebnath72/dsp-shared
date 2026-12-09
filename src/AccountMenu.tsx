@@ -4,7 +4,7 @@
 //
 // The signed-in person's button in the top bar and the menu it opens. The button is one pill made of two buttons:
 //   [ picture ]  presses to CHOOSE a picture (the human-shaped icon is what everybody starts with);
-//   [ Welcome, name, arrow ]  opens the menu: name and ticket, "Remove picture" (only when there is one; choosing is the round picture itself), the app's own items (`children`), Sign out.
+//   [ Welcome, name, arrow ]  opens the menu (its name text is hidden on a phone, so the button carries an aria-label for screen readers): name and ticket, "Remove picture" (only when there is one; choosing is the round picture itself), the app's own items (`children`), Sign out.
 // The pill and the menu set their own font (font-sans, Poppins in every app): IMS's page text is Roboto (its component library), and without this the name looked narrower there than in ESS.
 // The pill is at least 15 rem wide from the sm width up and grows to fit the name (up to 26 rem, or 45% of the screen on a small one), so a name is never drawn outside it; only beyond that is it cut with "…". It sits at the right end of the bar, so it ends in the same place in every app whatever the name or the font.
 // What is the same in every app lives here; what differs (spell check in IMS, other items elsewhere) comes in as `children`.
@@ -60,7 +60,7 @@ export default function AccountMenu({
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <button type="button" className={ACCOUNT_NAME_BUTTON} onPointerDown={() => (usedKeyboard.current = false)} onKeyDown={() => (usedKeyboard.current = true)}>
+              <button type="button" aria-label={`Account menu, ${name || "Employee"}`} className={ACCOUNT_NAME_BUTTON} onPointerDown={() => (usedKeyboard.current = false)} onKeyDown={() => (usedKeyboard.current = true)}>
                 <span className="hidden min-w-0 flex-1 text-left sm:block">
                   <span className="block truncate text-[0.6875rem] font-medium leading-tight text-ink-soft">Welcome</span>
                   <span className="block truncate text-[0.875rem] font-semibold leading-tight text-ink">{name?.toUpperCase()}</span>

@@ -114,13 +114,41 @@
     "./AvatarPicker": {
       "types": "./src/AvatarPicker.tsx",
       "default": "./src/AvatarPicker.tsx"
+    },
+    "./paxReported": {
+      "types": "./src/paxReported.ts",
+      "default": "./src/paxReported.ts"
+    },
+    "./HoverMarquee": {
+      "types": "./src/HoverMarquee.tsx",
+      "default": "./src/HoverMarquee.tsx"
+    },
+    "./marqueeSlide": {
+      "types": "./src/marqueeSlide.ts",
+      "default": "./src/marqueeSlide.ts"
+    },
+    "./paxFix": {
+      "types": "./src/paxFix.ts",
+      "default": "./src/paxFix.ts"
+    },
+    "./paxMatch": {
+      "types": "./src/paxMatch.ts",
+      "default": "./src/paxMatch.ts"
+    },
+    "./contactNo": {
+      "types": "./src/contactNo.ts",
+      "default": "./src/contactNo.ts"
+    },
+    "./ticketNo": {
+      "types": "./src/ticketNo.ts",
+      "default": "./src/ticketNo.ts"
     }
   },
   "files": [
     "src"
   ],
   "scripts": {
-    "test": "tsx src/nameHelper.selftest.ts && tsx src/gateCodes.selftest.ts && tsx src/outsideAccounts.selftest.ts && tsx src/DateField.selftest.tsx && tsx src/avatarCrop.selftest.ts && tsx src/profilePicture.selftest.ts && tsx src/profilePictureRoute.selftest.ts && tsx src/queryRows.selftest.ts && tsx src/pictureGuard.selftest.ts && tsx src/pictureBox.selftest.tsx && tsx src/loginSettle.selftest.tsx && node src/webpackFresh.selftest.cjs"
+    "test": "tsx src/nameHelper.selftest.ts && tsx src/gateCodes.selftest.ts && tsx src/outsideAccounts.selftest.ts && tsx src/ticketNo.selftest.ts && tsx src/contactNo.selftest.ts && tsx src/paxMatch.selftest.ts && tsx src/paxReported.selftest.ts && tsx src/paxFix.selftest.ts && tsx src/marqueeSlide.selftest.ts && tsx src/DateField.selftest.tsx && tsx src/avatarCrop.selftest.ts && tsx src/profilePicture.selftest.ts && tsx src/profilePictureRoute.selftest.ts && tsx src/queryRows.selftest.ts && tsx src/pictureGuard.selftest.ts && tsx src/pictureBox.selftest.tsx && tsx src/loginSettle.selftest.tsx && tsx src/ticketNo.selftest.ts && tsx src/contactNo.selftest.ts && tsx src/paxMatch.selftest.ts && tsx src/paxReported.selftest.ts && tsx src/paxFix.selftest.ts && tsx src/marqueeSlide.selftest.ts && node src/webpackFresh.selftest.cjs"
   },
   "devDependencies": {
     "tsx": "^4.23.15",
