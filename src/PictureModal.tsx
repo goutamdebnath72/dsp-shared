@@ -12,9 +12,19 @@
 
 import * as React from "react";
 import { Dialog as RadixDialog } from "radix-ui";
-import { X } from "lucide-react";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { cn } from "./cn";
 import { pictureBoxStyle, type PictureBoxOptions } from "./pictureBox";
+import { seriesPosition } from "./pictureSeries";
+
+/** Where the open picture is in a series (pictureSeries.ts), and how to step. Left out = one picture alone, as before. */
+export interface PictureModalSeries {
+  /** 0-based number of the open picture, and how many pictures the series has. */
+  index: number;
+  count: number;
+  onPrev: () => void;
+  onNext: () => void;
+}
 
 export interface PictureModalProps extends PictureBoxOptions {
   open: boolean;
@@ -30,11 +40,17 @@ export interface PictureModalProps extends PictureBoxOptions {
   children: React.ReactNode;
   /** Said to the reader under the caption (default: how to close). */
   hint?: React.ReactNode;
+  /** A series of pictures: a round left and a round right arrow beside the picture (and the keys ← →), and "2 / 5" under it. The picture, its size, title and caption are the open picture's own; the page changes them when onPrev / onNext is called. */
+  series?: PictureModalSeries;
 }
 
 export const PICTURE_MODAL_HINT = "Click the picture to close";
 
-export function PictureModal({ open, onOpenChange, width, height, title, caption, children, hint = PICTURE_MODAL_HINT, maxScale, reserveRem, marginRem }: PictureModalProps) {
+/** Room kept at each side of the picture for an arrow, in rem, when there is a series (an arrow is 2.75rem wide). */
+export const SERIES_MARGIN_REM = 4;
+
+export function PictureModal({ open, onOpenChange, width, height, title, caption, children, hint = PICTURE_MODAL_HINT, maxScale, reserveRem, marginRem, series }: PictureModalProps) {
+  const pos = series && series.count > 1 ? seriesPosition(series.index, series.count) : null;
   const close = () => onOpenChange(false);
   // A dialog with no trigger of its own would leave the focus on the page's body when it closes (and the pop-up behind it would lose its place): I note what had the focus when the picture opened and give it back.
   const opener = React.useRef<Element | null>(null);
@@ -48,6 +64,11 @@ export function PictureModal({ open, onOpenChange, width, height, title, caption
           onOpenAutoFocus={() => { opener.current = document.activeElement; }}
           onCloseAutoFocus={(e) => { e.preventDefault(); (opener.current as HTMLElement | null)?.focus?.(); }}
           onClick={close}
+          onKeyDown={(e) => {
+            if (!series || !pos) return;
+            if (e.key === "ArrowLeft") { e.preventDefault(); if (pos.hasPrev) series.onPrev(); }
+            if (e.key === "ArrowRight") { e.preventDefault(); if (pos.hasNext) series.onNext(); }
+          }}
           className="fixed inset-0 z-[101] flex cursor-zoom-out flex-col items-center justify-center gap-2.5 p-4 text-white focus:outline-none"
         >
           <div className="flex w-full max-w-[min(100%,90rem)] shrink-0 items-center justify-between gap-3">
@@ -61,13 +82,47 @@ export function PictureModal({ open, onOpenChange, width, height, title, caption
               <X className="size-5" />
             </RadixDialog.Close>
           </div>
-          <div data-photo="picture-modal" data-picture-modal-box className="relative shrink-0 overflow-hidden rounded-lg shadow-2xl" style={pictureBoxStyle(width, height, { maxScale, reserveRem, marginRem })}>
+          <div data-photo="picture-modal" data-picture-modal-box className="relative shrink-0 overflow-hidden rounded-lg shadow-2xl" style={pictureBoxStyle(width, height, { maxScale, reserveRem, marginRem: marginRem ?? (pos ? SERIES_MARGIN_REM : undefined) })}>
             {children}
           </div>
           {caption && <p className="max-w-[min(100%,60rem)] shrink-0 text-center text-xs leading-snug text-slate-200">{caption}</p>}
-          {hint && <p className="shrink-0 rounded-full bg-black/40 px-3 py-1 text-center text-[0.6875rem] text-white/75">{hint}</p>}
+          {(pos || hint) && (
+            <p className="shrink-0 rounded-full bg-black/40 px-3 py-1 text-center text-[0.6875rem] text-white/75">
+              {pos && <span data-picture-modal-position className="font-bold text-white">{pos.label}</span>}
+              {pos && hint && <span aria-hidden> · </span>}
+              {hint}
+              {pos && <span> · Arrows or ← → keys for the other pictures</span>}
+            </p>
+          )}
+          {pos && (
+            <>
+              <SeriesArrow side="left" disabled={!pos.hasPrev} onClick={series!.onPrev} />
+              <SeriesArrow side="right" disabled={!pos.hasNext} onClick={series!.onNext} />
+            </>
+          )}
         </RadixDialog.Content>
       </RadixDialog.Portal>
     </RadixDialog.Root>
+  );
+}
+
+/** One of the two arrows of a series: round, bright on the dark layer, at the middle of the screen's side; dimmed (not hidden) at the end of the series. A click on it never closes the picture. */
+function SeriesArrow({ side, disabled, onClick }: { side: "left" | "right"; disabled: boolean; onClick: () => void }) {
+  const Icon = side === "left" ? ChevronLeft : ChevronRight;
+  return (
+    <button
+      type="button"
+      data-picture-modal-arrow={side}
+      aria-label={side === "left" ? "Previous picture" : "Next picture"}
+      aria-disabled={disabled}
+      onClick={(e) => { e.stopPropagation(); if (!disabled) onClick(); }}
+      className={cn(
+        "absolute top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-white/20 text-white shadow-lg ring-1 ring-white/50 backdrop-blur transition focus:outline-none focus-visible:ring-2 focus-visible:ring-white",
+        side === "left" ? "left-3" : "right-3",
+        disabled ? "cursor-default opacity-30" : "cursor-pointer hover:bg-white/35",
+      )}
+    >
+      <Icon className="size-7" strokeWidth={2.5} />
+    </button>
   );
 }
