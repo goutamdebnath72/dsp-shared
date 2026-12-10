@@ -1,0 +1,186 @@
+/* src/login/neu-login.css   (dsp-shared)
+   The look of the embossed (neumorphic) round sign-in card: its colours for light and dark, the raised circle, the sunken wells, the raised button, the success badge, and the two little animations.
+   Used by: NeuLoginCard.tsx (and nothing else). Its sizes all come from the circle's diameter (see ".neu-card" below).
+   Needs from the app: the `[data-theme="dark"]` attribute on <html> (the dark values below switch on it). Needs nothing else, so this file and NeuLoginCard.tsx work in any app unchanged.
+   Import it once, right after `@import "tailwindcss";` in the app's globals.css: @import "../node_modules/dsp-shared/src/login/neu-login.css"; */
+
+/* Embossed (neumorphic) circular login card surfaces & states */
+:root {
+  --neu-surface: linear-gradient(145deg, #eaf1f8 0%, #dde5f0 55%, #d3dce8 100%);
+  --neu-success-surface: linear-gradient(145deg, #e8f6f0 0%, #d8ece3 55%, #cbe2d8 100%);
+  --neu-well-bg: #e1e8f2;
+  --neu-well-error-bg: linear-gradient(180deg, #f3dce2 0%, #ebdee6 100%);
+}
+
+:root[data-theme="dark"] {
+  --neu-surface: linear-gradient(145deg, #102b44 0%, #0b2034 55%, #071625 100%);
+  --neu-success-surface: linear-gradient(145deg, #0b342f 0%, #082328 55%, #061822 100%);
+  --neu-well-bg: linear-gradient(160deg, #051320 0%, #0d2842 100%);
+  --neu-well-error-bg: linear-gradient(180deg, #2b1322 0%, #1c1424 100%);
+}
+
+/* ===== The circle's diameter: the ONE size of the card =====
+   --neu-diameter is the width of the card's outer box (the circle is as wide as it is high). It is the only size set from outside the card's own proportions: 28rem at most and shrinking with a narrow screen, 29.5rem from the sm width, 28rem again at lg (where the page puts a text column beside it), 29.5rem from xl.
+   A page can override it for its own screen (for example `.my-page .neu-card-box { --neu-diameter: 24rem; }`) and the whole card follows. The breakpoints are Tailwind's own (sm 40rem, lg 64rem, xl 80rem). */
+.neu-card-box {
+  --neu-diameter: min(100%, 28rem);
+  width: var(--neu-diameter);
+  container-type: inline-size;
+}
+@media (min-width: 40rem) { .neu-card-box { --neu-diameter: 29.5rem; } }
+@media (min-width: 64rem) { .neu-card-box { --neu-diameter: 28rem; } }
+@media (min-width: 80rem) { .neu-card-box { --neu-diameter: 29.5rem; } }
+
+/* ===== The card's own scale =====
+   Every size inside the card (type, fields, gaps, the logo, icons, shadows, the wobble) is a multiple of --u, which is one 29.5th of the circle's diameter, so the whole card grows and shrinks with the circle and nothing inside it has a size of its own.
+   (29.5 is the circle's diameter, in rem, on a wide screen; there --u is exactly 1rem, so the card looks as it always did.) To make the circle larger or smaller, change only --neu-diameter above.
+   --spacing is re-pointed at --u, so Tailwind's own spacing and size classes inside the card (mt-4, size-8, h-11, gap-2.5 ...) follow the circle as well. The shadows live here, not in :root, because they need --u. */
+.neu-card {
+  --u: calc(100cqw / 29.5);
+  --spacing: calc(0.25 * var(--u));
+  perspective: calc(80 * var(--u));
+  --neu-shadow-out:
+    calc(-0.95 * var(--u)) calc(-0.95 * var(--u)) calc(2.1 * var(--u)) rgb(255 255 255 / 0.88),
+    calc(0.95 * var(--u)) calc(0.95 * var(--u)) calc(2.35 * var(--u)) rgb(146 167 194 / 0.6),
+    inset 0 1px 1px rgb(255 255 255 / 0.92);
+  --neu-shadow-in:
+    inset calc(0.32 * var(--u)) calc(0.32 * var(--u)) calc(0.65 * var(--u)) rgb(163 181 204 / 0.68),
+    inset calc(-0.32 * var(--u)) calc(-0.32 * var(--u)) calc(0.65 * var(--u)) rgb(255 255 255 / 0.94);
+  --neu-shadow-in-focus:
+    inset calc(0.32 * var(--u)) calc(0.32 * var(--u)) calc(0.65 * var(--u)) rgb(14 165 233 / 0.25),
+    inset calc(-0.32 * var(--u)) calc(-0.32 * var(--u)) calc(0.65 * var(--u)) rgb(255 255 255 / 0.96),
+    0 0 0 calc(0.125 * var(--u)) rgb(14 165 233 / 0.35);
+  --neu-shadow-in-error:
+    inset calc(0.32 * var(--u)) calc(0.32 * var(--u)) calc(0.7 * var(--u)) rgb(225 29 72 / 0.28),
+    inset calc(-0.32 * var(--u)) calc(-0.32 * var(--u)) calc(0.65 * var(--u)) rgb(255 241 242 / 0.92);
+  --neu-btn-shadow:
+    calc(-0.35 * var(--u)) calc(-0.35 * var(--u)) calc(0.8 * var(--u)) rgb(255 255 255 / 0.92),
+    calc(0.4 * var(--u)) calc(0.4 * var(--u)) calc(0.95 * var(--u)) rgb(154 174 200 / 0.62);
+  --neu-btn-shadow-active:
+    inset calc(0.25 * var(--u)) calc(0.25 * var(--u)) calc(0.5 * var(--u)) rgb(154 174 200 / 0.68),
+    inset calc(-0.25 * var(--u)) calc(-0.25 * var(--u)) calc(0.5 * var(--u)) rgb(255 255 255 / 0.9);
+  --neu-badge-shadow:
+    calc(-0.4 * var(--u)) calc(-0.4 * var(--u)) calc(0.9 * var(--u)) rgb(255 255 255 / 0.92),
+    calc(0.45 * var(--u)) calc(0.45 * var(--u)) calc(1 * var(--u)) rgb(146 167 194 / 0.58);
+}
+:root[data-theme="dark"] .neu-card {
+  --neu-shadow-out:
+    calc(-0.85 * var(--u)) calc(-0.85 * var(--u)) calc(2.1 * var(--u)) rgb(56 189 248 / 0.14),
+    calc(1 * var(--u)) calc(1 * var(--u)) calc(2.5 * var(--u)) rgb(1 6 12 / 0.88),
+    inset 0 1px 1px rgb(125 211 252 / 0.16);
+  --neu-shadow-in:
+    inset calc(0.35 * var(--u)) calc(0.35 * var(--u)) calc(0.85 * var(--u)) rgb(1 6 14 / 0.92),
+    inset calc(-0.25 * var(--u)) calc(-0.25 * var(--u)) calc(0.65 * var(--u)) rgb(56 189 248 / 0.28),
+    0 0 0 1px rgb(56 189 248 / 0.28);
+  --neu-shadow-in-focus:
+    inset calc(0.35 * var(--u)) calc(0.35 * var(--u)) calc(0.85 * var(--u)) rgb(1 6 14 / 0.92),
+    inset calc(-0.25 * var(--u)) calc(-0.25 * var(--u)) calc(0.65 * var(--u)) rgb(56 189 248 / 0.36),
+    0 0 0 calc(0.125 * var(--u)) rgb(56 189 248 / 0.72),
+    0 0 calc(1.2 * var(--u)) calc(-0.15 * var(--u)) rgb(56 189 248 / 0.45);
+  --neu-shadow-in-error:
+    inset calc(0.35 * var(--u)) calc(0.35 * var(--u)) calc(0.75 * var(--u)) rgb(159 18 57 / 0.5),
+    inset calc(-0.25 * var(--u)) calc(-0.25 * var(--u)) calc(0.6 * var(--u)) rgb(251 113 133 / 0.3),
+    0 0 0 1px rgb(251 113 133 / 0.55);
+  --neu-btn-shadow:
+    calc(-0.35 * var(--u)) calc(-0.35 * var(--u)) calc(0.85 * var(--u)) rgb(44 100 146 / 0.24),
+    calc(0.45 * var(--u)) calc(0.45 * var(--u)) calc(1 * var(--u)) rgb(2 8 15 / 0.84),
+    inset 0 1px 0 rgb(186 230 253 / 0.14);
+  --neu-btn-shadow-active:
+    inset calc(0.25 * var(--u)) calc(0.25 * var(--u)) calc(0.55 * var(--u)) rgb(2 8 15 / 0.88),
+    inset calc(-0.25 * var(--u)) calc(-0.25 * var(--u)) calc(0.5 * var(--u)) rgb(44 100 146 / 0.24);
+  --neu-badge-shadow:
+    calc(-0.4 * var(--u)) calc(-0.4 * var(--u)) calc(0.95 * var(--u)) rgb(44 100 146 / 0.24),
+    calc(0.5 * var(--u)) calc(0.5 * var(--u)) calc(1.15 * var(--u)) rgb(2 8 15 / 0.86),
+    inset 0 1px 0 rgb(186 230 253 / 0.15);
+}
+
+.neu-circle {
+  background: var(--neu-surface);
+  box-shadow: var(--neu-shadow-out);
+}
+.neu-circle-success {
+  background: var(--neu-success-surface);
+  box-shadow: var(--neu-shadow-out);
+}
+.neu-well {
+  background: var(--neu-well-bg);
+  box-shadow: var(--neu-shadow-in);
+  transition: box-shadow 0.22s ease, background 0.22s ease;
+}
+.neu-well:focus-within {
+  box-shadow: var(--neu-shadow-in-focus);
+}
+.neu-well-error {
+  background: var(--neu-well-error-bg);
+  box-shadow: var(--neu-shadow-in-error);
+}
+.neu-btn {
+  background: var(--neu-surface);
+  box-shadow: var(--neu-btn-shadow);
+  transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.2s ease, opacity 0.2s ease;
+}
+:root[data-theme="dark"] .neu-btn {
+  background: linear-gradient(135deg, #38bdf8 0%, #0284c7 52%, #0369a1 100%);
+  color: #ffffff;
+  box-shadow:
+    calc(-0.25 * var(--u)) calc(-0.25 * var(--u)) calc(0.75 * var(--u)) rgb(56 189 248 / 0.32),
+    calc(0.4 * var(--u)) calc(0.45 * var(--u)) calc(1.05 * var(--u)) rgb(2 8 15 / 0.88),
+    0 0 calc(1.25 * var(--u)) calc(-0.25 * var(--u)) rgb(56 189 248 / 0.5),
+    inset 0 1px 1px rgb(255 255 255 / 0.45);
+}
+.neu-btn:enabled:hover {
+  transform: translateY(calc(-0.08 * var(--u)));
+}
+:root[data-theme="dark"] .neu-btn:enabled:hover {
+  box-shadow:
+    calc(-0.25 * var(--u)) calc(-0.25 * var(--u)) calc(0.85 * var(--u)) rgb(125 211 252 / 0.42),
+    calc(0.45 * var(--u)) calc(0.55 * var(--u)) calc(1.2 * var(--u)) rgb(2 8 15 / 0.9),
+    0 0 calc(1.6 * var(--u)) calc(-0.15 * var(--u)) rgb(56 189 248 / 0.7),
+    inset 0 1px 1px rgb(255 255 255 / 0.55);
+}
+.neu-btn:enabled:active {
+  transform: scale(0.98);
+  box-shadow: var(--neu-btn-shadow-active);
+}
+:root[data-theme="dark"] .neu-btn:enabled:active {
+  box-shadow:
+    inset calc(0.25 * var(--u)) calc(0.25 * var(--u)) calc(0.6 * var(--u)) rgb(2 8 15 / 0.65),
+    inset calc(-0.2 * var(--u)) calc(-0.2 * var(--u)) calc(0.5 * var(--u)) rgb(186 230 253 / 0.25);
+}
+.neu-badge {
+  background: var(--neu-surface);
+  box-shadow: var(--neu-badge-shadow);
+}
+
+/* The wrong-password wobble of the two fields, and the pop of the tick on the success side. They are classes (not Tailwind arbitrary animations) so the card needs no theme entries. */
+@keyframes neu-tilt {
+  0%, 100% { transform: rotate(0deg); }
+  20% { transform: rotate(-3.5deg) translateX(calc(-0.2 * var(--u))); }
+  45% { transform: rotate(3.2deg) translateX(calc(0.2 * var(--u))); }
+  70% { transform: rotate(-2deg) translateX(calc(-0.1 * var(--u))); }
+  85% { transform: rotate(1.2deg); }
+}
+@keyframes neu-pop-in {
+  0% { opacity: 0; transform: scale(0.65); }
+  65% { opacity: 1; transform: scale(1.08); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.neu-tilt { animation: neu-tilt 0.48s ease-in-out; }
+/* When the card turns back after a mistake the wobble waits for the front to come half into view (--neu-half-turn is set on the card's outer box). */
+.neu-tilt-late { animation-delay: var(--neu-half-turn); }
+.neu-pop { animation: neu-pop-in 0.45s 0.25s both; }
+
+/* The thin arc that turns around the badge on the back while the server's answer is awaited (NeuLoginCard.tsx): a ring of ONE even thickness (a conic gradient cut by a ring-shaped mask; CSS borders of two colours taper where they meet, which looked like two thicknesses) whose tail fades out. Its colour is the text colour it is given; it only turns once the card is over (neu-wait-on). */
+.neu-wait-arc { inset: calc(-0.9 * var(--u)); border-radius: 50%; background: conic-gradient(from 0deg, transparent 0deg, currentColor 300deg, transparent 300deg); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 0.14 * var(--u)), #000 calc(100% - 0.14 * var(--u) + calc(0.03 * var(--u)))); mask: radial-gradient(farthest-side, transparent calc(100% - 0.14 * var(--u)), #000 calc(100% - 0.14 * var(--u) + calc(0.03 * var(--u)))); }
+.neu-wait-on { animation: neu-wait-spin 0.9s linear infinite; }
+@keyframes neu-wait-spin { to { transform: rotate(360deg); } }
+
+/* The tick on the green side draws itself: its mask (NeuTick.tsx) is a stroke whose dash offset runs from 1 (nothing shown) to 0 (all shown). The tick is only given the class that starts it once the green side is half in view; the length is set on the card's outer box (NeuLoginCard.tsx). */
+.neu-tick-reveal { stroke-dasharray: 1 2; stroke-dashoffset: 1; }
+.neu-tick-on .neu-tick-reveal { animation: neu-tick-draw var(--neu-draw-ms) cubic-bezier(0.3, 0.1, 0.7, 0.9) both; }
+@keyframes neu-tick-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .neu-tilt, .neu-tilt-late, .neu-pop { animation: none; }
+  .neu-tick-on .neu-tick-reveal { animation: none; stroke-dashoffset: 0; }
+  .neu-wait-on { animation: none; }
+}

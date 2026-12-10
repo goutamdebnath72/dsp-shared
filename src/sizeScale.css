@@ -1,0 +1,9 @@
+/* src/sizeScale.css   (dsp-shared)
+   THE ONE SCALE of every DSP app (IMS, ESS and the Intranet): the root font size, and with it every size written in rem.
+   The root is 17px on a laptop times --size-scale (0.95 gives 16.15px), then grows with the screen width (1% of it) up to 32px times the scale, so a 24-inch or larger monitor shows the same layout, in the same proportions, only bigger.
+   It starts from rem, not px, so a person who has set a larger text size in the browser still gets it. Every size in the apps is therefore rem (or a share of the screen); the only px left anywhere are 1px hairlines,
+   media-query breakpoints and sizes the program measures itself (dsp-shared/src/sizing.selftest.ts fails when another literal px size appears).
+   THE TEXT SCALE: the one number that sizes the whole interface. Compared on 2026-11-25 at 0.95, 1, 1.045, 1.09; the smallest, "Compact", 0.95, was chosen. Change this one number to resize all three apps, in proportion.
+   Import it right after `@import "tailwindcss";` in the app's globals.css:  @import "../node_modules/dsp-shared/src/sizeScale.css";  (the path is from the css file). */
+html { font-size: calc(clamp(1.0625rem, 1vw, 2rem) * var(--size-scale)); }
+:root { --size-scale: 0.95; }

@@ -24,6 +24,10 @@
       "types": "./src/DateField.tsx",
       "default": "./src/DateField.tsx"
     },
+    "./citName": {
+      "types": "./src/citName.ts",
+      "default": "./src/citName.ts"
+    },
     "./cn": {
       "types": "./src/cn.ts",
       "default": "./src/cn.ts"
@@ -66,6 +70,9 @@
     },
     "./webpackFresh": {
       "default": "./src/webpackFresh.cjs"
+    },
+    "./securityHeaders": {
+      "default": "./src/securityHeaders.cjs"
     },
     "./loginSettle": {
       "types": "./src/loginSettle.tsx",
@@ -119,9 +126,13 @@
       "types": "./src/paxReported.ts",
       "default": "./src/paxReported.ts"
     },
-    "./HoverMarquee": {
-      "types": "./src/HoverMarquee.tsx",
-      "default": "./src/HoverMarquee.tsx"
+    "./TruncationScroller": {
+      "types": "./src/TruncationScroller.tsx",
+      "default": "./src/TruncationScroller.tsx"
+    },
+    "./truncation": {
+      "types": "./src/truncation.ts",
+      "default": "./src/truncation.ts"
     },
     "./marqueeSlide": {
       "types": "./src/marqueeSlide.ts",
@@ -142,13 +153,68 @@
     "./ticketNo": {
       "types": "./src/ticketNo.ts",
       "default": "./src/ticketNo.ts"
+    },
+    "./dbResilience": {
+      "types": "./src/dbResilience.ts",
+      "default": "./src/dbResilience.ts"
+    },
+    "./hmrEntities": {
+      "types": "./src/hmrEntities.ts",
+      "default": "./src/hmrEntities.ts"
+    },
+    "./rateLimit": {
+      "types": "./src/rateLimit.ts",
+      "default": "./src/rateLimit.ts"
+    },
+    "./loginThrottle": {
+      "types": "./src/loginThrottle.ts",
+      "default": "./src/loginThrottle.ts"
+    },
+    "./pdfSafety": {
+      "types": "./src/pdfSafety.ts",
+      "default": "./src/pdfSafety.ts"
+    },
+    "./consoleBridge": {
+      "types": "./src/consoleBridge.ts",
+      "default": "./src/consoleBridge.ts"
+    },
+    "./devConsoleRoute": {
+      "types": "./src/devConsoleRoute.ts",
+      "default": "./src/devConsoleRoute.ts"
+    },
+    "./directSignIn": {
+      "types": "./src/directSignIn.ts",
+      "default": "./src/directSignIn.ts"
+    },
+    "./lockFingerprint": {
+      "types": "./src/lockFingerprint.ts",
+      "default": "./src/lockFingerprint.ts"
+    },
+    "./dates": {
+      "types": "./src/dates.ts",
+      "default": "./src/dates.ts"
+    },
+    "./developerDocsRoute": {
+      "types": "./src/developerDocsRoute.ts",
+      "default": "./src/developerDocsRoute.ts"
+    },
+    "./login": {
+      "types": "./src/login/index.ts",
+      "default": "./src/login/index.ts"
+    },
+    "./login/neu-login.css": "./src/login/neu-login.css",
+    "./sizeScale.css": "./src/sizeScale.css",
+    "./pageColumn.css": "./src/pageColumn.css",
+    "./sizingGuard": {
+      "types": "./src/sizingGuard.ts",
+      "default": "./src/sizingGuard.ts"
     }
   },
   "files": [
     "src"
   ],
   "scripts": {
-    "test": "tsx src/nameHelper.selftest.ts && tsx src/gateCodes.selftest.ts && tsx src/outsideAccounts.selftest.ts && tsx src/ticketNo.selftest.ts && tsx src/contactNo.selftest.ts && tsx src/paxMatch.selftest.ts && tsx src/paxReported.selftest.ts && tsx src/paxFix.selftest.ts && tsx src/marqueeSlide.selftest.ts && tsx src/DateField.selftest.tsx && tsx src/avatarCrop.selftest.ts && tsx src/profilePicture.selftest.ts && tsx src/profilePictureRoute.selftest.ts && tsx src/queryRows.selftest.ts && tsx src/pictureGuard.selftest.ts && tsx src/pictureBox.selftest.tsx && tsx src/loginSettle.selftest.tsx && tsx src/ticketNo.selftest.ts && tsx src/contactNo.selftest.ts && tsx src/paxMatch.selftest.ts && tsx src/paxReported.selftest.ts && tsx src/paxFix.selftest.ts && tsx src/marqueeSlide.selftest.ts && node src/webpackFresh.selftest.cjs"
+    "test": "tsx src/nameHelper.selftest.ts && tsx src/gateCodes.selftest.ts && tsx src/outsideAccounts.selftest.ts && tsx src/ticketNo.selftest.ts && tsx src/contactNo.selftest.ts && tsx src/paxMatch.selftest.ts && tsx src/paxReported.selftest.ts && tsx src/paxFix.selftest.ts && tsx src/marqueeSlide.selftest.ts && tsx src/truncation.selftest.ts && tsx src/DateField.selftest.tsx && tsx src/avatarCrop.selftest.ts && tsx src/profilePicture.selftest.ts && tsx src/profilePictureRoute.selftest.ts && tsx src/queryRows.selftest.ts && tsx src/pictureGuard.selftest.ts && tsx src/pictureBox.selftest.tsx && tsx src/loginSettle.selftest.tsx && tsx src/dbResilience.selftest.ts && tsx src/rateLimit.selftest.ts && tsx src/loginThrottle.selftest.ts && tsx src/pdfSafety.selftest.ts && tsx src/citName.selftest.ts && tsx src/consoleBridge.selftest.ts && tsx src/lockFingerprint.selftest.ts && tsx src/dates.selftest.ts && tsx src/developerDocsRoute.selftest.ts && tsx src/login/login.lock.selftest.ts && tsx src/sizingGuard.selftest.ts && node src/webpackFresh.selftest.cjs && node src/securityHeaders.selftest.cjs"
   },
   "devDependencies": {
     "tsx": "^4.23.15",
@@ -165,7 +231,8 @@
   "peerDependencies": {
     "luxon": "^3.4.4",
     "react": "^19.0.0",
-    "lucide-react": "*"
+    "lucide-react": "*",
+    "next": "*"
   },
   "peerDependenciesMeta": {
     "luxon": {
@@ -175,6 +242,9 @@
       "optional": true
     },
     "lucide-react": {
+      "optional": true
+    },
+    "next": {
       "optional": true
     }
   },

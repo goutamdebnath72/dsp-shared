@@ -1,0 +1,7 @@
+/* src/pageColumn.css   (dsp-shared; needs sizeScale.css)
+   THE PAGE COLUMN of the signed-in pages of IMS and ESS: 92% of the screen width on every monitor and at any scale (92rem divided by the scale is 92% of the width once the root reaches 1vw), never narrower than the screen minus a gutter.
+   --page-width is the same width as a variable, for layers that are as wide as the page column but are not `.page` boxes (the sign-in page's two layers). Keep it equal to the `.page` rule.
+   Import it right after sizeScale.css. */
+:root { --page-gutter: 1.5rem; }
+.page { width: min(100% - 2 * var(--page-gutter), calc(92rem / var(--size-scale))); margin-inline: auto; }
+:root { --page-width: min(100% - 2 * var(--page-gutter), calc(92rem / var(--size-scale))); }
