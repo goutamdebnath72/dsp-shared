@@ -1,0 +1,19 @@
+/* src/thinScroll.css   (dsp-shared; imported by IMS, ESS and the intranet, right after sizeScale.css)
+   THE SCROLLBAR OF ALL THREE APPS: every scrolling box (a list, a panel, a table, a side column) has a THIN scrollbar that is invisible at rest and shows a slim thumb only while the mouse is over the box. At rest nothing is cut by a bar and the page looks clean; hovering tells the reader the box scrolls.
+   Not applied to the page itself (html, body): the window's own scrollbar stays as the system draws it. It sits in the base layer with zero specificity, so a class that says otherwise (scrollbar-width:none for a hidden strip, a coloured bar) always wins.
+   The thumb is the text colour at a third of its strength, so it suits light and dark pages and every app's own colours with no token needed. Browsers without scrollbar-width (older Safari) get the same through ::-webkit-scrollbar.
+   `thin-scroll` stays as a class (and as a Tailwind utility, so `@4xl:thin-scroll` works) for a box that wants it said out loud; it does what the base rule does. */
+@layer base {
+  :where(:not(html, body)) { scrollbar-width: thin; scrollbar-color: transparent transparent; }
+  :where(:not(html, body)):hover { scrollbar-color: color-mix(in srgb, currentColor 35%, transparent) transparent; }
+  @supports not (scrollbar-width: thin) {
+    :where(:not(html, body))::-webkit-scrollbar { width: 0.45rem; height: 0.45rem; }
+    :where(:not(html, body))::-webkit-scrollbar-thumb { background: transparent; border-radius: 0.25rem; }
+    :where(:not(html, body)):hover::-webkit-scrollbar-thumb { background: color-mix(in srgb, currentColor 35%, transparent); }
+  }
+}
+@utility thin-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+  &:hover { scrollbar-color: color-mix(in srgb, currentColor 35%, transparent) transparent; }
+}
