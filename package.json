@@ -218,6 +218,7 @@
     "./sizeScale.css": "./src/sizeScale.css",
     "./pageColumn.css": "./src/pageColumn.css",
     "./thinScroll.css": "./src/thinScroll.css",
+    "./pixelThemeSwitch.css": "./src/pixelThemeSwitch.css",
     "./sizingGuard": {
       "types": "./src/sizingGuard.ts",
       "default": "./src/sizingGuard.ts"
@@ -227,7 +228,7 @@
     "src"
   ],
   "scripts": {
-    "test": "tsx src/thinScroll.selftest.ts && tsx src/nameHelper.selftest.ts && tsx src/gateCodes.selftest.ts && tsx src/outsideAccounts.selftest.ts && tsx src/ticketNo.selftest.ts && tsx src/contactNo.selftest.ts && tsx src/paxMatch.selftest.ts && tsx src/paxReported.selftest.ts && tsx src/paxFix.selftest.ts && tsx src/marqueeSlide.selftest.ts && tsx src/truncation.selftest.ts && tsx src/DateField.selftest.tsx && tsx src/avatarCrop.selftest.ts && tsx src/profilePicture.selftest.ts && tsx src/profilePictureRoute.selftest.ts && tsx src/queryRows.selftest.ts && tsx src/pictureGuard.selftest.ts && tsx src/pictureBox.selftest.tsx && tsx src/pictureSeries.selftest.tsx && tsx src/captureShield.selftest.tsx && tsx src/loginSettle.selftest.tsx && tsx src/dbResilience.selftest.ts && tsx src/rateLimit.selftest.ts && tsx src/loginThrottle.selftest.ts && tsx src/pdfSafety.selftest.ts && tsx src/citName.selftest.ts && tsx src/SlideSwitch.selftest.tsx && tsx src/consoleBridge.selftest.ts && tsx src/lockFingerprint.selftest.ts && tsx src/dates.selftest.ts && tsx src/developerDocsRoute.selftest.ts && tsx src/login/login.lock.selftest.ts && tsx src/sizingGuard.selftest.ts && node src/webpackFresh.selftest.cjs && node src/securityHeaders.selftest.cjs"
+    "test": "tsx src/thinScroll.selftest.ts && tsx src/pixelThemeSwitch.selftest.ts && tsx src/nameHelper.selftest.ts && tsx src/gateCodes.selftest.ts && tsx src/outsideAccounts.selftest.ts && tsx src/ticketNo.selftest.ts && tsx src/contactNo.selftest.ts && tsx src/paxMatch.selftest.ts && tsx src/paxReported.selftest.ts && tsx src/paxFix.selftest.ts && tsx src/marqueeSlide.selftest.ts && tsx src/truncation.selftest.ts && tsx src/DateField.selftest.tsx && tsx src/avatarCrop.selftest.ts && tsx src/profilePicture.selftest.ts && tsx src/profilePictureRoute.selftest.ts && tsx src/queryRows.selftest.ts && tsx src/pictureGuard.selftest.ts && tsx src/pictureBox.selftest.tsx && tsx src/pictureSeries.selftest.tsx && tsx src/captureShield.selftest.tsx && tsx src/loginSettle.selftest.tsx && tsx src/dbResilience.selftest.ts && tsx src/rateLimit.selftest.ts && tsx src/loginThrottle.selftest.ts && tsx src/pdfSafety.selftest.ts && tsx src/citName.selftest.ts && tsx src/SlideSwitch.selftest.tsx && tsx src/consoleBridge.selftest.ts && tsx src/lockFingerprint.selftest.ts && tsx src/dates.selftest.ts && tsx src/developerDocsRoute.selftest.ts && tsx src/login/login.lock.selftest.ts && tsx src/sizingGuard.selftest.ts && node src/webpackFresh.selftest.cjs && node src/securityHeaders.selftest.cjs"
   },
   "devDependencies": {
     "tsx": "^4.23.15",

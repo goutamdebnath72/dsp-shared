@@ -12,7 +12,7 @@ export const HEADER_ACTIONS_BOX = "flex shrink-0 items-center gap-3.5 sm:gap-4";
 export default function HeaderActions({ persistTo, children }: { persistTo?: string; children: React.ReactNode }) {
   return (
     <div className={HEADER_ACTIONS_BOX}>
-      <ThemeToggle persistTo={persistTo} />
+      <ThemeToggle persistTo={persistTo} size="sm" />
       {children}
     </div>
   );

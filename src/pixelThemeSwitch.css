@@ -1,0 +1,251 @@
+/* src/pixelThemeSwitch.css   (dsp-shared: the ONE copy of the look of the light/dark switch, ThemeToggle.tsx; import it once in each app's stylesheet, like thinScroll.css)
+   Plain css, no Tailwind class and no app token needed (only var(--color-primary-500) for the keyboard focus ring, with a fallback). Every size is a multiple of ONE unit, --pxsw-u (1rem; .pxsw-sm 0.8rem), so it stays in
+   proportion on every screen (the one-scale rule: no fixed px except a 1px hairline). The look follows the page's data-theme: dark = knob left, moon, blue-white glow; light = knob right, sun, amber glow. */
+
+.pxsw {
+  --pxsw-u: 1rem;
+  --pxsw-w: calc(var(--pxsw-u) * 7);
+  --pxsw-h: calc(var(--pxsw-u) * 3.5);
+  --pxsw-pad: calc(var(--pxsw-u) * 0.3);
+  --pxsw-kw: calc(var(--pxsw-u) * 3.4);
+  --pxsw-kh: calc(var(--pxsw-u) * 2.9);
+  --pxsw-slide: calc(var(--pxsw-w) - var(--pxsw-kw) - 2 * var(--pxsw-pad));
+  --pxsw-ease: cubic-bezier(0.34, 1.35, 0.5, 1);
+
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  display: block;
+  width: var(--pxsw-w);
+  height: var(--pxsw-h);
+  padding: var(--pxsw-pad);
+  border: 0;
+  border-radius: calc(var(--pxsw-u) * 1.3);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  background: #060609;
+  box-shadow:
+    inset 0 calc(var(--pxsw-u) * 0.18) calc(var(--pxsw-u) * 0.5) rgb(0 0 0 / 0.9),
+    inset 0 calc(var(--pxsw-u) * -0.06) calc(var(--pxsw-u) * 0.1) rgb(255 255 255 / 0.05),
+    0 0 0 1px rgb(255 255 255 / 0.04);
+  --pxsw-tr: background 0.5s ease, box-shadow 0.5s ease, transform 0.2s ease;
+  transition: var(--pxsw-tr);
+}
+
+/* The page fades its colours with `html.theme-fade * { transition: colours !important }` (each app's globals.css), which would replace the slide and the flying pixels below by a plain colour fade. Each part keeps its own transition in --pxsw-tr,
+   and this rule (more specific, also !important) puts it back while the page is fading. */
+html.theme-fade .pxsw,
+html.theme-fade .pxsw * {
+  transition: var(--pxsw-tr) !important;
+}
+
+.pxsw-art,
+.pxsw-moon,
+.pxsw-sun {
+  --pxsw-tr: none;
+}
+
+[data-theme='light'] .pxsw {
+  background: #eeeeef;
+  box-shadow:
+    inset 0 calc(var(--pxsw-u) * 0.06) calc(var(--pxsw-u) * 0.12) rgb(255 255 255 / 0.9),
+    0 calc(var(--pxsw-u) * 0.55) calc(var(--pxsw-u) * 1.1) calc(var(--pxsw-u) * -0.2) rgb(40 30 10 / 0.28),
+    0 calc(var(--pxsw-u) * 0.12) calc(var(--pxsw-u) * 0.3) rgb(40 30 10 / 0.16),
+    0 0 0 1px rgb(40 30 10 / 0.05);
+}
+
+.pxsw-sm {
+  --pxsw-u: 0.8rem;
+}
+
+.pxsw:active {
+  transform: scale(0.97);
+}
+
+.pxsw:focus-visible {
+  outline: calc(var(--pxsw-u) * 0.2) solid var(--color-primary-500, #0ea5e9);
+  outline-offset: calc(var(--pxsw-u) * 0.3);
+}
+
+/* ---- the knob ---- */
+
+.pxsw-knob {
+  position: relative;
+  display: block;
+  width: var(--pxsw-kw);
+  height: var(--pxsw-kh);
+  border-radius: calc(var(--pxsw-u) * 1);
+  transform: translateX(0);
+  --pxsw-tr: transform 0.6s var(--pxsw-ease);
+  transition: var(--pxsw-tr);
+}
+
+[data-theme='light'] .pxsw-knob {
+  transform: translateX(var(--pxsw-slide));
+}
+
+.pxsw:hover .pxsw-knob {
+  translate: 0 calc(var(--pxsw-u) * -0.06);
+}
+
+/* surfaces, glows and rings are stacked layers that cross-fade, because a gradient cannot be animated into another */
+.pxsw-face,
+.pxsw-halo,
+.pxsw-ring {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+  --pxsw-tr: opacity 0.5s ease;
+  transition: var(--pxsw-tr);
+}
+
+.pxsw-face {
+  inset: 0;
+  border-radius: inherit;
+}
+
+.pxsw-face-dark {
+  background: linear-gradient(150deg, #4b4b54 0%, #2b2b32 55%, #1f1f25 100%);
+  box-shadow:
+    inset 0 calc(var(--pxsw-u) * 0.07) calc(var(--pxsw-u) * 0.12) rgb(255 255 255 / 0.22),
+    inset 0 calc(var(--pxsw-u) * -0.2) calc(var(--pxsw-u) * 0.5) rgb(0 0 0 / 0.35),
+    0 calc(var(--pxsw-u) * 0.3) calc(var(--pxsw-u) * 0.7) rgb(0 0 0 / 0.6);
+  opacity: 1;
+}
+
+.pxsw-face-light {
+  background: linear-gradient(150deg, #ffffff 0%, #f6f4ef 55%, #e6e2da 100%);
+  box-shadow:
+    inset 0 calc(var(--pxsw-u) * 0.07) calc(var(--pxsw-u) * 0.12) rgb(255 255 255 / 0.95),
+    inset 0 calc(var(--pxsw-u) * -0.2) calc(var(--pxsw-u) * 0.5) rgb(120 100 60 / 0.14),
+    0 calc(var(--pxsw-u) * 0.35) calc(var(--pxsw-u) * 0.7) rgb(60 45 10 / 0.3);
+  opacity: 0;
+}
+
+/* the glowing edge: a thin bright rim (ring) plus a soft blurred spill (halo), lower left in the dark, right side in the light */
+.pxsw-ring {
+  inset: calc(var(--pxsw-u) * -0.17);
+  border-radius: calc(var(--pxsw-u) * 1.17);
+  padding: calc(var(--pxsw-u) * 0.11);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+
+.pxsw-ring-dark {
+  background: linear-gradient(40deg, #f1f3ff 0%, #aab4ff 26%, rgb(140 150 255 / 0) 58%);
+  opacity: 1;
+}
+
+.pxsw-ring-light {
+  background: linear-gradient(235deg, #ffe7b0 0%, #ffb52e 30%, rgb(255 170 30 / 0) 62%);
+  opacity: 0;
+}
+
+.pxsw-halo {
+  inset: calc(var(--pxsw-u) * -0.1);
+  border-radius: calc(var(--pxsw-u) * 1.1);
+  filter: blur(calc(var(--pxsw-u) * 0.5));
+}
+
+.pxsw-halo-dark {
+  background: linear-gradient(40deg, rgb(170 180 255 / 1) 0%, rgb(130 140 255 / 0.8) 28%, rgb(120 130 255 / 0) 62%);
+  opacity: 1;
+}
+
+.pxsw-halo-light {
+  background: linear-gradient(235deg, rgb(255 176 40 / 1) 0%, rgb(255 176 40 / 0.65) 32%, rgb(255 176 40 / 0) 62%);
+  opacity: 0;
+}
+
+[data-theme='light'] .pxsw-face-dark,
+[data-theme='light'] .pxsw-ring-dark,
+[data-theme='light'] .pxsw-halo-dark {
+  opacity: 0;
+}
+
+[data-theme='light'] .pxsw-face-light,
+[data-theme='light'] .pxsw-ring-light,
+[data-theme='light'] .pxsw-halo-light {
+  opacity: 1;
+}
+
+/* ---- the pixel picture ---- */
+
+.pxsw-art {
+  position: absolute;
+  inset: calc(var(--pxsw-u) * 0.45);
+  width: calc(100% - calc(var(--pxsw-u) * 0.9));
+  height: calc(100% - calc(var(--pxsw-u) * 0.9));
+  overflow: visible;
+}
+
+.pxsw-sm .pxsw-art {
+  inset: calc(var(--pxsw-u) * 0.3);
+  width: calc(100% - calc(var(--pxsw-u) * 0.6));
+  height: calc(100% - calc(var(--pxsw-u) * 0.6));
+}
+
+/* The squares of the picture touch (each is a little over one pixel wide), so on an ordinary screen, where a square is only about two screen pixels wide, nothing is lumpy or striped. On a sharp screen (2x and more) the large switch shows the thin gaps
+   between the squares and keeps their edges crisp: the look of the original video. */
+@media (min-resolution: 1.5dppx) {
+  .pxsw:not(.pxsw-sm) .pxsw-art {
+    shape-rendering: crispEdges;
+  }
+  .pxsw:not(.pxsw-sm) .pxsw-px {
+    scale: 0.83;
+    rx: 0.14;
+  }
+}
+
+.pxsw-px {
+  transform-box: fill-box;
+  transform-origin: center;
+  /* loose: away from its place, small and invisible. This is also the way OUT: quick, no delay, the opacity following a little behind so the loose pixels are seen drifting. */
+  transform: translate(calc(var(--pxsw-dx) * 100%), calc(var(--pxsw-dy) * 100%)) scale(0.35);
+  opacity: 0;
+  --pxsw-tr: transform 0.7s cubic-bezier(0.2, 0.7, 0.3, 1), opacity 0.5s ease 0.12s;
+  transition: var(--pxsw-tr);
+}
+
+/* the way IN (only the picture whose theme is now on): wait for the other one to start leaving, then settle with each pixel's own small delay */
+[data-theme='dark'] .pxsw-moon .pxsw-px,
+[data-theme='light'] .pxsw-sun .pxsw-px {
+  transform: none;
+  opacity: 1;
+  --pxsw-tr: transform 0.75s var(--pxsw-ease) calc(0.22s + var(--pxsw-d)), opacity 0.3s ease calc(0.22s + var(--pxsw-d));
+}
+
+.pxsw-lit {
+  fill: #ffffff;
+}
+
+.pxsw-dim {
+  fill: #5b5b64;
+}
+
+.pxsw-spark {
+  fill: #e9ecff;
+}
+
+.pxsw-core {
+  fill: #35353a;
+}
+
+.pxsw-ray {
+  fill: #6d6d73;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pxsw-knob,
+  .pxsw-px {
+    --pxsw-tr: opacity 0.2s ease;
+  }
+  .pxsw-px {
+    transform: none;
+  }
+}
