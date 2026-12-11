@@ -15,12 +15,12 @@
 
 import * as React from "react";
 import { THEME_COOKIE, THEME_COOKIE_SECONDS } from "./theme";
-import { MOON, PIXEL_GRID, SUN, scatterOf, type Pix } from "./pixelThemeSwitch";
+import { MOON, PIXEL_GRID, SUN, SUN_SHIFT, scatterOf, type Pix } from "./pixelThemeSwitch";
 
 /** Each square is a little over one pixel wide so neighbours touch; the css shrinks them into a thin gap on a sharp screen (pixelThemeSwitch.css). */
-function Pixels({ list, salt, className }: { list: readonly Pix[]; salt: number; className: string }) {
+function Pixels({ list, salt, className, shift = 0 }: { list: readonly Pix[]; salt: number; className: string; shift?: number }) {
   return (
-    <g className={className}>
+    <g className={className} transform={shift ? `translate(${shift} ${shift})` : undefined}>
       {list.map((p, i) => {
         const s = scatterOf(i, salt);
         return (
@@ -84,7 +84,7 @@ export default function ThemeToggle({ className, persistTo, size = "md" }: { cla
         <i className="pxsw-face pxsw-face-light" />
         <svg viewBox={`0 0 ${PIXEL_GRID} ${PIXEL_GRID}`} className="pxsw-art" aria-hidden="true" focusable="false">
           <Pixels list={MOON} salt={3} className="pxsw-moon" />
-          <Pixels list={SUN} salt={11} className="pxsw-sun" />
+          <Pixels list={SUN} salt={11} className="pxsw-sun" shift={SUN_SHIFT} />
         </svg>
       </span>
     </button>

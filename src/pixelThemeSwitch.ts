@@ -31,19 +31,24 @@ function moonPixels(): Pix[] {
   return out;
 }
 
-/** The sun: a round core and eight rays (two squares on the straight ones, two on the slanting ones). */
+/** The sun's centre pixel (the middle of its round core) and how far the whole picture is moved so that centre lands on the exact middle of the knob: the centre pixel spans 8..9, its middle is 8.5, the middle of the square is 9. ThemeToggle.tsx applies it as a translate. */
+export const SUN_CENTRE = 8;
+export const SUN_SHIFT = PIXEL_GRID / 2 - (SUN_CENTRE + 0.5);
+
+/** The sun: a round core and eight rays, all placed by whole-pixel steps from the centre pixel, so the picture is the same on all four sides (two squares on the straight rays, two on the slanting ones). */
 function sunPixels(): Pix[] {
   const out: Pix[] = [];
+  const c = SUN_CENTRE;
   for (let y = 0; y < 17; y++) {
     for (let x = 0; x < 17; x++) {
-      if ((x - 8) ** 2 + (y - 8) ** 2 <= 3.7 ** 2) out.push({ x, y, tone: "core" });
+      if ((x - c) ** 2 + (y - c) ** 2 <= 3.7 ** 2) out.push({ x, y, tone: "core" });
     }
   }
   for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) {
-    for (const r of [5.5, 6.5]) out.push({ x: Math.round(8 + dx * r), y: Math.round(8 + dy * r), tone: "ray" });
+    for (const r of [5, 6]) out.push({ x: c + dx * r, y: c + dy * r, tone: "ray" });
   }
   for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
-    for (const r of [4.2, 5.4]) out.push({ x: Math.round(8 + dx * r), y: Math.round(8 + dy * r), tone: "ray" });
+    for (const r of [4, 5]) out.push({ x: c + dx * r, y: c + dy * r, tone: "ray" });
   }
   return out;
 }
