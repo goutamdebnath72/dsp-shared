@@ -1,0 +1,34 @@
+// src/StepUpDoor.selftest.tsx
+// Run: npx tsx src/StepUpDoor.selftest.tsx
+// The door as it is drawn: closed (only the glass card, nothing of the page), open (the page, no card), and the developer's question about where the code goes.
+import React from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { StepUpDoor, lookResult } from "./StepUpDoor";
+
+let pass = 0, fail = 0;
+const ok = (name: string, c: boolean, d = "") => { if (c) pass++; else { fail++; console.log("FAIL", name, d); } };
+const h = (el: React.ReactElement) => renderToStaticMarkup(el).replace(/<!-- -->/g, "");
+const Page = () => <p data-page="secret">THE PAGE</p>;
+
+const prod = h(<StepUpDoor endpoint="/api/step-up" scope="admin" initialGate="needed" initialChoice={{ asked: false, registeredMasked: "XXXXXX0001", developerMasked: null }}><Page /></StepUpDoor>);
+ok("closed: the glass card is drawn and NOTHING of the page (it cannot send a request)", /gotp-card/.test(prod) && /Send me a code/.test(prod) && !/THE PAGE/.test(prod) && !/data-page/.test(prod));
+ok("in production no question about the number, and no developer number anywhere", !/data-stepup-sendto/.test(prod) && !/developer/i.test(prod));
+const devr = h(<StepUpDoor endpoint="/api/step-up" scope="admin" initialGate="needed" initialChoice={{ asked: true, registeredMasked: "XXXXXX0001", developerMasked: "XXXXXX0002" }}><Page /></StepUpDoor>);
+ok("on a developer's machine the question is there, with the two numbers MASKED, the number on record chosen first", /data-stepup-sendto/.test(devr) && /The number on record \(XXXXXX0001\)/.test(devr) && /The developer(?:'|&#x27;)s own number \(XXXXXX0002\)/.test(devr) && /checked=""[^>]*value="registered"/.test(devr) && !/checked=""[^>]*value="developer"/.test(devr));
+const open = h(<StepUpDoor endpoint="/api/step-up" scope="admin" initialGate="open"><Page /></StepUpDoor>);
+ok("open: the page is drawn and the card is not", /THE PAGE/.test(open) && !/gotp-card/.test(open) && !/hidden=""/.test(open));
+const checking = h(<StepUpDoor endpoint="/api/step-up" scope="admin" initialGate="checking"><Page /></StepUpDoor>);
+ok("while the first look is being taken: neither the page nor the card, only a short word", !/THE PAGE/.test(checking) && !/gotp-card/.test(checking) && /Checking/.test(checking));
+const words = h(<StepUpDoor endpoint="/e" scope="s" initialGate="needed" sendText="Only the HOD." sendNote="Own note"><Page /></StepUpDoor>);
+ok("the app's own words reach the card", /Only the HOD\./.test(words) && /Own note/.test(words));
+
+// what a look at the server does to the door (it runs every 30 s and when the window returns to the front)
+const notYet = { ok: true, status: 200, required: true, verified: false };
+ok("A CODE SCREEN WAITING FOR ITS DIGITS IS NOT THROWN AWAY by a look that says 'not yet passed'", lookResult("needed", notYet) === "keep");
+ok("the first look, or a pass that ran out while the page was open, shows the send screen", lookResult("checking", notYet) === "lock" && lookResult("open", notYet) === "lock");
+ok("a good pass (or no code required) opens the page from any state", (["checking", "needed", "open"] as const).every((g) => lookResult(g, { ok: true, status: 200, verified: true }) === "open" && lookResult(g, { ok: true, status: 200, required: false }) === "open"));
+ok("no answer, a passing fault or a rate limit leave the screen as it is; the refusals (not signed in, not authorised) send back with a message", lookResult("needed", { ok: false, status: 0 }) === "keep" && lookResult("needed", { ok: false, status: 429 }) === "keep" && lookResult("open", { ok: false, status: 500 }) === "keep" && lookResult("needed", { ok: false, status: 403 }) === "lock_error" && lookResult("open", { ok: false, status: 401 }) === "lock_error");
+ok("a first look that fails with a fault shows the send screen with its message (never stays on 'Checking')", lookResult("checking", { ok: false, status: 500 }) === "lock_error");
+
+console.log(`StepUpDoor selftest: ${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);

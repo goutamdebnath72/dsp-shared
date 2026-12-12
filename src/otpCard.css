@@ -1,0 +1,187 @@
+/* ===== The glassy code card (src/GlassyOtp.tsx): the one-time code card for all three apps. Import this file once in the app's stylesheet. =====
+   Dark swirl, a glass card with two cut corners, glowing digit boxes, a button that fills as the digits come, a green end. Every size is rem (hairlines 1px). */
+.gotp { --gotp-a: 56 189 248; --gotp-b: 14 165 233; --gotp-glow: 56 189 248; --gotp-ba: 56 189 248; --gotp-bb: 14 165 233; --gotp-g: 74 222 128; color: #e6f1ff; }
+/* the green end (as in the video): only the tick, its rings and the two corner pieces turn green; the button stays blue, the edge stays as it was */
+.gotp-stage {
+  border-radius: 1.5rem;
+  padding: 1.75rem 1rem;
+  background:
+    linear-gradient(118deg, transparent 0 34%, rgb(30 144 255 / 0.5) 34.6% 35.4%, transparent 36%),
+    linear-gradient(118deg, transparent 0 60%, rgb(20 110 190 / 0.32) 61% 64%, transparent 65%),
+    linear-gradient(118deg, transparent 0 78%, rgb(255 255 255 / 0.07) 78.5% 80%, transparent 81%),
+    radial-gradient(ellipse at 18% 8%, rgb(40 120 180 / 0.34), transparent 55%),
+    radial-gradient(ellipse at 88% 92%, rgb(20 90 150 / 0.34), transparent 55%),
+    linear-gradient(160deg, #0a0f16, #05070b 60%, #0b141f);
+}
+.gotp-wrap { position: relative; margin: 0 auto; width: 100%; max-width: 27rem; animation: gotp-in 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+/* the glass: an outer layer one hairline bigger gives the edge, the inner one the body; both are cut at the same two corners */
+.gotp-edge, .gotp-card {
+  clip-path: polygon(0 2.25rem, 2.25rem 0, 100% 0, 100% calc(100% - 2.25rem), calc(100% - 2.25rem) 100%, 0 100%);
+  border-radius: 1.25rem;
+}
+.gotp-edge {
+  padding: 1px;
+  background: linear-gradient(150deg, rgb(255 255 255 / 0.34), rgb(var(--gotp-a) / 0.28) 38%, rgb(255 255 255 / 0.08) 62%, rgb(var(--gotp-a) / 0.45));
+  filter: drop-shadow(0 0 1.1rem rgb(var(--gotp-glow) / 0.22));
+  transition: filter 0.5s ease;
+}
+.gotp-card {
+  position: relative;
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  padding: 2rem 1.75rem 1.5rem;
+  background:
+    radial-gradient(ellipse at 30% 0%, rgb(var(--gotp-a) / 0.16), transparent 60%),
+    linear-gradient(165deg, rgb(18 38 58 / 0.94), rgb(8 16 26 / 0.96));
+  backdrop-filter: blur(0.9rem);
+}
+.gotp-tab {
+  position: absolute; width: 2.4rem; height: 2.4rem; z-index: 1;
+  background: linear-gradient(150deg, rgb(var(--gotp-a) / 0.5), rgb(var(--gotp-b) / 0.14));
+  border: 1px solid rgb(var(--gotp-a) / 0.4);
+  box-shadow: 0 0 1rem rgb(var(--gotp-glow) / 0.3);
+  transition: background 0.5s ease, border-color 0.5s ease, box-shadow 0.5s ease;
+}
+.gotp-tab--tl { top: 0; left: 0; clip-path: polygon(0 0, 100% 0, 0 100%); border-radius: 0.6rem 0 0 0; transform: translate(-0.1rem, -0.1rem); }
+.gotp-tab--br { right: 0; bottom: 0; clip-path: polygon(100% 0, 100% 100%, 0 100%); border-radius: 0 0 0.6rem 0; transform: translate(0.1rem, 0.1rem); }
+.gotp-icon {
+  position: relative; display: grid; place-items: center; width: 2.9rem; height: 2.9rem; border-radius: 0.9rem; color: rgb(var(--gotp-a));
+  background: linear-gradient(160deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.02));
+  border: 1px solid rgb(255 255 255 / 0.12);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 0 1.2rem rgb(var(--gotp-glow) / 0.18);
+}
+.gotp-icon__dot { position: absolute; top: -0.2rem; right: -0.2rem; width: 0.6rem; height: 0.6rem; border-radius: 99rem; background: rgb(var(--gotp-a)); box-shadow: 0 0 0.6rem rgb(var(--gotp-glow) / 0.9); animation: gotp-pulse 1.8s ease-in-out infinite; }
+.gotp-title { margin: 1rem 0 0; font-size: 1.45rem; line-height: 1.2; font-weight: 800; letter-spacing: -0.01em; color: #fff; }
+.gotp-grad { font-style: normal; background: linear-gradient(90deg, #7dd3fc, #38bdf8 55%, #60a5fa); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.gotp-grad--ok { background-image: linear-gradient(90deg, #86efac, #4ade80 55%, #34d399); }
+.gotp-sub { margin: 0.55rem 0 0; max-width: 21rem; font-size: 0.78rem; line-height: 1.45; color: rgb(203 220 240 / 0.62); }
+.gotp-body { width: 100%; margin-top: 1.4rem; display: flex; flex-direction: column; gap: 1.1rem; align-items: stretch; }
+
+/* the digit boxes: one real field lies over them, invisible */
+.gotp-boxes { position: relative; align-self: center; }
+.gotp-row { display: flex; gap: 0.6rem; justify-content: center; }
+.gotp-box {
+  position: relative; display: grid; place-items: center; width: 2.9rem; height: 3.4rem; border-radius: 0.85rem;
+  font-size: 1.4rem; font-weight: 700; color: #fff;
+  background: linear-gradient(160deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.015));
+  border: 1px solid rgb(255 255 255 / 0.12);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, transform 0.2s ease;
+}
+.gotp-box.is-filled { border-color: rgb(var(--gotp-a) / 0.35); background: linear-gradient(160deg, rgb(var(--gotp-a) / 0.14), rgb(255 255 255 / 0.03)); }
+.gotp-box.is-active { border-color: rgb(var(--gotp-a) / 0.85); box-shadow: 0 0 0 0.18rem rgb(var(--gotp-a) / 0.16), 0 0 1.2rem rgb(var(--gotp-glow) / 0.35); transform: translateY(-0.1rem); }
+.gotp-box.is-wrong { border-color: rgb(248 113 113 / 0.7); }
+.gotp-digit { animation: gotp-pop 0.22s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+.gotp-caret { width: 1px; height: 1.5rem; background: rgb(var(--gotp-a)); animation: gotp-blink 1s steps(1) infinite; }
+.gotp-input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: text; font-size: 1rem; border: 0; background: transparent; color: transparent; caret-color: transparent; }
+.gotp-shake { animation: gotp-shake 0.42s ease both; }
+
+/* the button: solid blue, or a dark track the blue fills as the digits come */
+.gotp-btn {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; width: 100%; overflow: hidden;
+  padding: 0.8rem 1rem; border-radius: 0.8rem; font-size: 0.85rem; font-weight: 700; color: #04121f; cursor: pointer;
+  background: linear-gradient(180deg, rgb(var(--gotp-ba)), rgb(var(--gotp-bb)));
+  box-shadow: 0 0.35rem 1.2rem rgb(var(--gotp-glow) / 0.28), inset 0 1px 0 rgb(255 255 255 / 0.35);
+  transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.2s ease, box-shadow 0.3s ease;
+}
+.gotp-btn:hover:not(:disabled) { filter: brightness(1.08); }
+/* Hover on the solid button: the button turns a deeper shade and the words turn white, so the change is plain to see and the words stay readable. (An app may paint every hovered button in its own accent colour, the intranet does with !important: that made the words the same blue as the button, so the card sets its own text colour with !important too.) */
+.gotp-btn:not(.gotp-btn--track):hover:not(:disabled) { filter: brightness(0.62); color: #fff !important; }
+.gotp-btn:not(.gotp-btn--track):hover:disabled { color: #04121f !important; }
+.gotp-btn--track:not(.is-working):hover, .gotp-btn--track:not(.is-working):focus-visible { color: rgb(226 238 252 / 0.9) !important; }
+.gotp-link:hover { color: rgb(var(--gotp-a)) !important; }
+.gotp-btn:active:not(:disabled) { transform: scale(0.98); }
+.gotp-btn:disabled { cursor: default; }
+.gotp-btn:focus-visible, .gotp-link:focus-visible { outline: 0.15rem solid rgb(var(--gotp-a) / 0.8); outline-offset: 0.15rem; }
+.gotp-btn--track { color: rgb(226 238 252 / 0.9); background: rgb(255 255 255 / 0.05); border: 1px solid rgb(255 255 255 / 0.09); box-shadow: none; }
+.gotp-btn--track.is-working { color: #04121f; }
+.gotp-fill { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, rgb(var(--gotp-ba)), rgb(var(--gotp-bb))); box-shadow: 0 0 1.2rem rgb(var(--gotp-glow) / 0.5); transition: width 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.gotp-btn--track.is-working .gotp-fill { width: 100% !important; }
+.gotp-btn__label { position: relative; display: inline-flex; align-items: center; gap: 0.5rem; }
+.gotp-chip { padding: 0.05rem 0.45rem; border-radius: 99rem; font-size: 0.68rem; background: rgb(255 255 255 / 0.12); }
+.gotp-spin { animation: gotp-rotate 0.8s linear infinite; }
+
+.gotp-msg { margin: 0.9rem 0 0; font-size: 0.75rem; line-height: 1.4; }
+.gotp-msg--error { color: #fca5a5; }
+.gotp-msg--warn { color: #fcd34d; }
+.gotp-msg--ok { color: #86efac; }
+.gotp-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.3rem; margin: 1.1rem 0 0; font-size: 0.72rem; color: rgb(203 220 240 / 0.5); }
+.gotp-foot b { color: #e6f1ff; font-variant-numeric: tabular-nums; }
+.gotp-foot__dim { opacity: 0.7; }
+.gotp-link { background: none; border: 0; padding: 0; font: inherit; font-weight: 700; color: rgb(var(--gotp-a)); cursor: pointer; text-decoration: underline; text-underline-offset: 0.2rem; }
+.gotp-link:disabled { opacity: 0.5; cursor: default; }
+
+/* the green end: the tick box (also the centre of the finale) and the rings that spread from it */
+.gotp-well { position: relative; display: grid; place-items: center; width: 100%; height: 5.6rem; }
+.gotp-done { position: relative; display: grid; place-items: center; height: 5.6rem; }
+.gotp-check { display: grid; place-items: center; width: 3.2rem; height: 3.2rem; border-radius: 0.95rem; color: rgb(var(--gotp-g)); background: rgb(var(--gotp-g) / 0.1); border: 1px solid rgb(var(--gotp-g) / 0.55); box-shadow: 0 0 1.4rem rgb(var(--gotp-g) / 0.4); animation: gotp-pop 0.4s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+.gotp-check__path { stroke-dasharray: 26; stroke-dashoffset: 26; animation: gotp-draw 0.45s 0.1s ease-out forwards; }
+.gotp-ring { position: absolute; border-radius: 1.4rem; border: 1px solid rgb(var(--gotp-g) / 0.45); animation: gotp-ring 1.6s ease-out both; }
+.gotp-ring--1 { width: 4.6rem; height: 4.6rem; }
+.gotp-ring--2 { width: 5.6rem; height: 5.6rem; animation-delay: 0.18s; }
+/* arrived through the finale: the tick is already drawn and the ripples have gone, so nothing plays twice */
+.gotp-done--settled .gotp-check, .gotp-done--settled .gotp-check__path { animation: none; }
+.gotp-done--settled .gotp-check__path { stroke-dashoffset: 0; }
+
+/* THE OPENING (only before the digit boxes appear, as in the video): the card is empty glass; the two corner pieces, bright blue, rush to the centre (fast at first, slow at the end) and meet as one square; rings spread from it;
+   the pieces go back to their corners and turn to glass while the contents appear out of a blur. The first screen ("Send me a code") and the green end do not play it. */
+.gotp-intro .gotp-tab--tl { animation: gotp-tab-tl 1.25s both; }
+.gotp-intro .gotp-tab--br { animation: gotp-tab-br 1.25s both; }
+.gotp-tab::after { content: ""; position: absolute; inset: 0; opacity: 0; background: linear-gradient(150deg, #5cc4ff, #1673e6); }
+.gotp-intro .gotp-tab::after { animation: gotp-tab-bright 1.25s both; }
+.gotp-intro .gotp-card > :not(.gotp-msg) { animation: gotp-content 0.6s 0.8s both; }
+.gotp-orb { position: absolute; left: 50%; top: 50%; z-index: 2; width: 4rem; height: 4rem; margin: -2rem 0 0 -2rem; border-radius: 99rem; pointer-events: none; opacity: 0; border: 1px solid rgb(var(--gotp-a) / 0.7); box-shadow: 0 0 1.4rem rgb(var(--gotp-glow) / 0.5), inset 0 0 1rem rgb(var(--gotp-glow) / 0.3); animation: gotp-orb 0.9s 0.7s ease-out both; }
+.gotp-orb::after { content: ""; position: absolute; inset: 0.7rem; border-radius: 99rem; border: 1px solid rgb(var(--gotp-a) / 0.55); }
+@keyframes gotp-tab-tl {
+  0% { top: 0; left: 0; transform: translate(-0.1rem, -0.1rem); box-shadow: 0 0 1.2rem rgb(var(--gotp-glow) / 0.7); animation-timing-function: cubic-bezier(0.08, 0.75, 0.2, 1); }
+  56% { top: calc(50% - 1.2rem); left: calc(50% - 1.2rem); transform: none; box-shadow: 0 0 1.4rem rgb(var(--gotp-glow) / 0.8); animation-timing-function: ease-in-out; }
+  66% { top: calc(50% - 1.2rem); left: calc(50% - 1.2rem); transform: scale(1.12); box-shadow: 0 0 2rem rgb(var(--gotp-glow) / 1); animation-timing-function: ease-in-out; }
+  72% { top: calc(50% - 1.2rem); left: calc(50% - 1.2rem); transform: none; animation-timing-function: cubic-bezier(0.5, 0, 0.2, 1); }
+  100% { top: 0; left: 0; transform: translate(-0.1rem, -0.1rem); box-shadow: 0 0 1rem rgb(var(--gotp-glow) / 0.3); }
+}
+@keyframes gotp-tab-br {
+  0% { right: 0; bottom: 0; transform: translate(0.1rem, 0.1rem); box-shadow: 0 0 1.2rem rgb(var(--gotp-glow) / 0.7); animation-timing-function: cubic-bezier(0.08, 0.75, 0.2, 1); }
+  56% { right: calc(50% - 1.2rem); bottom: calc(50% - 1.2rem); transform: none; box-shadow: 0 0 1.4rem rgb(var(--gotp-glow) / 0.8); animation-timing-function: ease-in-out; }
+  66% { right: calc(50% - 1.2rem); bottom: calc(50% - 1.2rem); transform: scale(1.12); box-shadow: 0 0 2rem rgb(var(--gotp-glow) / 1); animation-timing-function: ease-in-out; }
+  72% { right: calc(50% - 1.2rem); bottom: calc(50% - 1.2rem); transform: none; animation-timing-function: cubic-bezier(0.5, 0, 0.2, 1); }
+  100% { right: 0; bottom: 0; transform: translate(0.1rem, 0.1rem); box-shadow: 0 0 1rem rgb(var(--gotp-glow) / 0.3); }
+}
+@keyframes gotp-tab-bright { 0%, 72% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes gotp-content { from { opacity: 0; filter: blur(0.5rem); transform: scale(0.98); } to { opacity: 1; filter: none; transform: none; } }
+@keyframes gotp-orb { 0% { opacity: 0; transform: scale(0.4); filter: none; } 22% { opacity: 0.95; transform: scale(1); } 100% { opacity: 0; transform: scale(3); filter: blur(0.25rem); } }
+
+/* THE FINALE (after the last digit is accepted, as in the video; the card sets data-fin 1 to 4): 1 a light runs clockwise round every box; 2 the boxes slide to the centre from both ends and merge; 3 a green box with sparks takes their place;
+   4 the tick draws, ripples spread outward, the two corner pieces glow light green and the old words blur away. Then the green screen takes over and its words come out of a blur. */
+@property --gotp-ang { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.gotp-box::before { content: ""; position: absolute; inset: -1px; padding: 1px; border-radius: inherit; pointer-events: none; opacity: 0; background: conic-gradient(from var(--gotp-ang), transparent 0 55%, rgb(125 211 252 / 0.15) 70%, rgb(186 230 253) 100%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+.gotp[data-fin="1"] .gotp-box { border-color: rgb(var(--gotp-a) / 0.8); box-shadow: 0 0 1rem rgb(var(--gotp-glow) / 0.45); }
+.gotp[data-fin="1"] .gotp-box::before { opacity: 1; animation: gotp-spin 0.5s linear both; }
+.gotp[data-fin="1"] .gotp-digit { opacity: 0.7; }
+.gotp[data-fin="2"] .gotp-box, .gotp[data-fin="3"] .gotp-box, .gotp[data-fin="4"] .gotp-box { animation: gotp-merge 0.35s cubic-bezier(0.55, 0, 0.9, 0.45) both; }
+.gotp[data-fin="2"] .gotp-box::before, .gotp[data-fin="3"] .gotp-box::before, .gotp[data-fin="4"] .gotp-box::before { opacity: 1; --gotp-ang: 360deg; }
+.gotp-core { position: absolute; left: 50%; top: 50%; width: 3.2rem; height: 3.2rem; margin: -1.6rem 0 0 -1.6rem; pointer-events: none; }
+.gotp-core::before { content: ""; position: absolute; inset: -0.8rem; border-radius: 1.6rem; border: 1px solid rgb(var(--gotp-g) / 0.55); box-shadow: 0 0 1.2rem rgb(var(--gotp-g) / 0.35), inset 0 0 1rem rgb(var(--gotp-g) / 0.2); animation: gotp-core-ring 0.4s ease-out both; }
+.gotp-spark { position: absolute; left: 50%; top: 50%; width: 0.45rem; height: 1px; margin-left: -0.225rem; background: rgb(var(--gotp-g)); box-shadow: 0 0 0.3rem rgb(var(--gotp-g)); opacity: 0; transform: rotate(var(--a)) translateX(2.6rem); animation: gotp-spark 0.75s calc(var(--k) * 28ms) ease-out both; }
+.gotp-ripple { position: absolute; left: 50%; top: 50%; width: 3.2rem; height: 3.2rem; margin: -1.6rem 0 0 -1.6rem; border-radius: 0.95rem; pointer-events: none; border: 1px solid rgb(var(--gotp-g) / 0.7); box-shadow: 0 0 0.8rem rgb(var(--gotp-g) / 0.35); opacity: 0; animation: gotp-ripple 1s calc(var(--k) * 150ms) ease-out both; }
+.gotp[data-fin="4"] .gotp-tab, .gotp--ok .gotp-tab { background: linear-gradient(150deg, rgb(var(--gotp-g) / 0.75), rgb(var(--gotp-g) / 0.2)); border-color: rgb(var(--gotp-g) / 0.7); box-shadow: 0 0 1.6rem rgb(var(--gotp-g) / 0.65); transition: background 0.45s ease, border-color 0.45s ease, box-shadow 0.45s ease; }
+.gotp-blur-out { animation: gotp-bout 0.3s ease-in both; }
+.gotp-blur-in { animation: gotp-bin 0.5s ease-out both; }
+@keyframes gotp-spin { to { --gotp-ang: 360deg; } }
+@keyframes gotp-merge { from { transform: none; opacity: 1; filter: none; } 70% { opacity: 0.8; } to { transform: translateX(calc((var(--mid) - var(--i)) * 3.5rem)) scale(0.88); opacity: 0; filter: blur(0.2rem); } }
+@keyframes gotp-core-ring { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: none; } }
+@keyframes gotp-spark { 0% { opacity: 0; transform: rotate(var(--a)) translateX(1.9rem); } 25% { opacity: 1; } 100% { opacity: 0; transform: rotate(var(--a)) translateX(3.5rem); } }
+@keyframes gotp-ripple { 0% { opacity: 0.85; transform: scale(1); } 100% { opacity: 0; transform: scale(3.4); } }
+@keyframes gotp-bout { to { opacity: 0; filter: blur(0.4rem); } }
+@keyframes gotp-bin { from { opacity: 0; filter: blur(0.4rem); } to { opacity: 1; filter: none; } }
+@keyframes gotp-in { from { opacity: 0; transform: translateY(0.9rem) scale(0.985); } to { opacity: 1; transform: none; } }
+@keyframes gotp-pop { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: scale(1); } }
+@keyframes gotp-blink { 50% { opacity: 0; } }
+@keyframes gotp-pulse { 50% { opacity: 0.45; transform: scale(0.8); } }
+@keyframes gotp-rotate { to { transform: rotate(360deg); } }
+@keyframes gotp-draw { to { stroke-dashoffset: 0; } }
+@keyframes gotp-ring { from { opacity: 0.9; transform: scale(0.6); } to { opacity: 0; transform: scale(1.25); } }
+@keyframes gotp-shake { 0%, 100% { transform: none; } 20% { transform: translateX(-0.45rem); } 40% { transform: translateX(0.4rem); } 60% { transform: translateX(-0.3rem); } 80% { transform: translateX(0.2rem); } }
+@media (prefers-reduced-motion: reduce) {
+  .gotp-wrap, .gotp-intro .gotp-tab--tl, .gotp-intro .gotp-tab--br, .gotp-intro .gotp-tab::after, .gotp-intro .gotp-card > :not(.gotp-msg), .gotp-orb, .gotp-box, .gotp-box::before, .gotp-core::before, .gotp-spark, .gotp-ripple, .gotp-blur-out, .gotp-blur-in, .gotp-digit, .gotp-caret, .gotp-icon__dot, .gotp-check, .gotp-check__path, .gotp-ring, .gotp-shake, .gotp-spin { animation: none; }
+  .gotp-check__path { stroke-dashoffset: 0; }
+  .gotp-ring { opacity: 0; }
+}

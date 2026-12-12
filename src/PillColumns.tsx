@@ -3,7 +3,7 @@
 // src/PillColumns.tsx   (dsp-shared: the ONE copy of the pill column chart; there is no other file like it).
 //
 // The column-chart design the owner chose on 2026-12-11 (from a video, tried on the ESS tax page's "Month by month", "yes it looks great"): fat bars with FULLY ROUNDED ends (pills), tight gaps, NO track, no axes and no grid lines; a soft
-// top-to-bottom gradient; the tallest bar lifted as the accent (brighter with a glow in the dark theme, deeper in the light one); the label of each column in small, spaced, upper-case letters underneath. A column with nothing yet
+// top-to-bottom gradient in the palette the owner chose (see TONES); the tallest bar lifted as the accent (brighter with a glow in the dark theme, deeper in the light one); the label of each column in small, spaced, upper-case letters underneath. A column with nothing yet
 // (value null) is a small faint dot, so it is still seen. The bars grow up from the bottom one after the other; `resetKey` grows them again when the data changes. Hovering a bar brightens it and its `title` is the tooltip.
 // WHERE IT FITS (the owner wants it only where it suits): ONE series of a FEW columns (up to about twelve; the columns share the width equally, six on a line on a phone), each with a short label, values not below zero, where the eye wants the shape and the hover (or `valueLabel`) gives the figure.
 // WHERE IT DOES NOT: stacked bars, thirty bars or more, a chart that must show its axis or a baseline other than zero, negative values, and tiny sparklines.
@@ -19,14 +19,19 @@ export type PillTone = "sky" | "amber" | "emerald" | "violet" | "rose" | "slate"
 export interface PillItem { key: string; label: string; value: number | null; title?: string; tone?: PillTone; valueLabel?: string }
 
 // complete class strings (Tailwind finds a class only when it is written out whole)
+// THE COLOURS: two tones use the gradient pairs of the palette the owner chose on 2026-12-11 (from a video): sky = Sky Cyan, amber = Coral Rose. The other four (emerald, violet, slate, rose) keep the earlier deep colours, which the owner preferred
+// for "Resolved", "Pending" and "Closed" (the palette's pale Indigo, Emerald and Khaki looked washed out beside the two lively ones). The tone names are kept so no caller changes.
+// A palette bar runs from a paler shade of the pair at its top to the strong colour at its foot (the palest end of a pair would vanish on a white card); its accent bar deepens in the light theme, and in the dark theme brightens with a glow. No text sits on a bar.
 const TONES: Record<PillTone, { bar: string; barDark: string; accent: string; accentDark: string }> = {
+  // Sky Cyan 14D3F7 to B1FDFA
   sky: {
-    bar: "bg-gradient-to-b from-primary-300 to-primary-500", barDark: "dark:from-primary-400/90 dark:to-primary-600/60",
-    accent: "bg-gradient-to-b from-primary-500 to-primary-800 shadow-[0_0.6rem_1.6rem_-0.4rem_rgb(2_132_199/0.6)]", accentDark: "dark:from-sky-200 dark:to-primary-400 dark:shadow-[0_0_1.6rem_-0.1rem_rgb(56_189_248/0.55)]",
+    bar: "bg-gradient-to-b from-[#5be6f8] to-[#14d3f7]", barDark: "dark:from-[#4be2f8e6] dark:to-[#14d3f7a6]",
+    accent: "bg-gradient-to-b from-[#14d3f7] to-[#0e98b2] shadow-[0_0.6rem_1.6rem_-0.4rem_rgb(20_211_247/0.6)]", accentDark: "dark:from-[#b1fdfa] dark:to-[#14d3f7] dark:shadow-[0_0_1.6rem_-0.1rem_rgb(20_211_247/0.55)]",
   },
+  // Coral Rose FF5F6F to FFC372
   amber: {
-    bar: "bg-gradient-to-b from-amber-300 to-amber-500", barDark: "dark:from-amber-400/90 dark:to-amber-600/60",
-    accent: "bg-gradient-to-b from-amber-500 to-amber-800 shadow-[0_0.6rem_1.6rem_-0.4rem_rgb(217_119_6/0.6)]", accentDark: "dark:from-amber-100 dark:to-amber-400 dark:shadow-[0_0_1.6rem_-0.1rem_rgb(251_191_36/0.5)]",
+    bar: "bg-gradient-to-b from-[#ffb472] to-[#ff5f6f]", barDark: "dark:from-[#ff8270e6] dark:to-[#ff5f6fa6]",
+    accent: "bg-gradient-to-b from-[#ff5f6f] to-[#b84450] shadow-[0_0.6rem_1.6rem_-0.4rem_rgb(255_95_111/0.6)]", accentDark: "dark:from-[#ffc372] dark:to-[#ff5f6f] dark:shadow-[0_0_1.6rem_-0.1rem_rgb(255_95_111/0.55)]",
   },
   emerald: {
     bar: "bg-gradient-to-b from-emerald-300 to-emerald-500", barDark: "dark:from-emerald-400/90 dark:to-emerald-600/60",
