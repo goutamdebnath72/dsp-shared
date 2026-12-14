@@ -75,7 +75,9 @@ export async function sendOtp(d: OtpDeps, key: string, dest: Destination): Promi
   await d.store.put(key, { codeHash: d.hash(key, code), expiresAt: now + OTP_TTL_SEC * 1000, tries: 0, sentAt: now, channel: dest.channel, sentTo: maskDestination(dest) });
   try {
     await d.sender.send(dest, (d.message ?? defaultOtpMessage)(code));
-  } catch {
+  } catch (e) {
+    // The screen only says "could not be sent"; the reason (never the code, the key or the address: the senders' messages carry only a status or a fixed sentence) goes to the server's log, where the app's error log picks it up.
+    console.error("[otp] the code could not be sent:", e instanceof Error ? e.message.slice(0, 200) : "unknown");
     await d.store.clear(key);
     return { ok: false, code: "not_sent", error: "The code could not be sent just now. Please try again later." };
   }
