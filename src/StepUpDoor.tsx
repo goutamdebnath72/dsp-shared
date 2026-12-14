@@ -6,7 +6,7 @@
 //   <StepUpDoor endpoint="/api/step-up" scope="admin" opens="the admin pages" keptMinutes={15}> ...the page... </StepUpDoor>
 // Until a one-time code is typed it shows ONLY the glass card (src/GlassyOtp.tsx): the page inside is not drawn at all, so it sends no request. Once open it is drawn; when the pass runs out (its own timer) or the server says the
 // person is no longer authorised (it asks every 30 seconds and when the window comes back to the front), the card comes back over it and the page stays in place underneath, hidden, with whatever was typed in it.
-// On a developer's machine the card asks each time where to send the code (the number on record, or the developer's own number); the browser only says "registered" or "developer", never a number.
+// On a developer's machine the card asks each time where to send the code (the number on record, or the developer's own number); where a fixed administrator e-mail is set and the person has a SAIL e-mail, it asks between those two (his own SAIL e-mail first). The browser only says one word ("registered", "developer", "sail", "fixed"), never an address or a number.
 // Nothing here protects anything: the SERVER refuses every request without the pass (guardStepUp).
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
@@ -14,7 +14,8 @@ import { GlassyOtp, REVEAL_STEP_MS, type GlassyOtpStage } from "./GlassyOtp";
 
 type Json = Record<string, unknown>;
 type Gate = "checking" | "needed" | "open";
-type Choice = { asked: boolean; registeredMasked: string | null; developerMasked: string | null; fixedMasked?: string | null };
+type Choice = { asked: boolean; registeredMasked: string | null; developerMasked: string | null; fixedMasked?: string | null; sailMasked?: string | null };
+type SendWord = "registered" | "developer" | "sail" | "fixed";
 
 const REQUEST_TIMEOUT_MS = 20_000;
 const VERIFYING_MIN_MS = 700;
@@ -74,7 +75,7 @@ export function StepUpDoor({ endpoint, scope, sendText, sendNote, keptMinutes = 
   const gateRef = useRef<Gate>(initialGate ?? "checking");
   const [everOpen, setEverOpen] = useState(initialGate === "open");
   const [choice, setChoice] = useState<Choice | null>(initialChoice ?? null);
-  const [sendTo, setSendTo] = useState<"registered" | "developer">("registered");
+  const [picked, setSendTo] = useState<SendWord | null>(null);
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [validMin, setValidMin] = useState(5);
   const [resendAt, setResendAt] = useState<number | null>(null);
@@ -125,6 +126,12 @@ export function StepUpDoor({ endpoint, scope, sendText, sendNote, keptMinutes = 
     document.addEventListener("visibilitychange", back);
     return () => { cancelled = true; if (timer) clearTimeout(timer); clearInterval(every); document.removeEventListener("visibilitychange", back); };
   }, [initialGate, check, lock]);
+
+  /** The places the person may choose between, in the order shown (the first is already chosen): his own SAIL e-mail then the administrator's e-mail; or, on a developer's machine only, the number on record then the developer's number. */
+  const options: Array<[SendWord, string]> = !choice?.asked ? [] : choice.sailMasked && choice.fixedMasked
+    ? [["sail", `Your SAIL e-mail (${choice.sailMasked})`], ["fixed", `The administrator's e-mail (${choice.fixedMasked})`]]
+    : [["registered", `The number on record${choice.registeredMasked ? ` (${choice.registeredMasked})` : ""}`], ["developer", `The developer's own number (${choice.developerMasked ?? ""})`]];
+  const sendTo: SendWord = options.some(([v]) => v === picked) ? (picked as SendWord) : (options[0]?.[0] ?? "registered");
 
   async function sendCode() {
     setBusy(true);
@@ -191,7 +198,7 @@ export function StepUpDoor({ endpoint, scope, sendText, sendNote, keptMinutes = 
           validMinutes={validMin}
           keptMinutes={keptMinutes}
           sendText={sendText}
-          sendNote={sendNote ?? (choice?.fixedMasked ? `The code is sent to ${choice.fixedMasked}` : undefined)}
+          sendNote={sendNote ?? (choice?.fixedMasked && !choice.asked ? `The code is sent to ${choice.fixedMasked}` : undefined)}
           busy={busy}
           message={message}
           shakeKey={shakeKey}
@@ -202,9 +209,9 @@ export function StepUpDoor({ endpoint, scope, sendText, sendNote, keptMinutes = 
           onContinue={goOn}
           sendExtras={choice?.asked ? (
             <fieldset className="space-y-1.5 text-left" data-stepup-sendto="true">
-              <legend className="mb-1 text-xs font-semibold" style={{ color: "rgb(203 220 240 / 0.75)" }}>Send the code to (a developer&apos;s machine only)</legend>
+              <legend className="mb-1 text-xs font-semibold" style={{ color: "rgb(203 220 240 / 0.75)" }}>{choice.sailMasked && choice.fixedMasked ? "Send the code to" : "Send the code to (a developer's machine only)"}</legend>
               <div className="flex flex-col gap-2">
-                {([["registered", `The number on record${choice.registeredMasked ? ` (${choice.registeredMasked})` : ""}`], ["developer", `The developer's own number (${choice.developerMasked ?? ""})`]] as const).map(([v, label]) => (
+                {options.map(([v, label]) => (
                   <label key={v} className={`flex cursor-pointer items-center gap-2 rounded-xl border px-3.5 py-2.5 text-sm font-semibold transition ${sendTo === v ? "border-sky-400/70 bg-sky-400/15 text-white" : "border-white/10 bg-white/5 text-slate-300 hover:border-sky-400/40"}`}>
                     <input type="radio" name={`stepup-sendto-${scope}`} value={v} checked={sendTo === v} onChange={() => setSendTo(v)} className="accent-sky-400" />
                     {label}

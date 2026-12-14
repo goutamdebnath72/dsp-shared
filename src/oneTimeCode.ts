@@ -142,15 +142,17 @@ export function httpSmsSender(url: string, authHeader: string | undefined, doFet
 }
 
 /**
- * E-mail through Resend (https://resend.com): one web call with the key in a header. It sends ONLY to `onlyTo`, the one address the owner fixed in the environment, and refuses every other address (so a code can never be mailed to another person's box by mistake).
+ * E-mail through Resend (https://resend.com): one web call with the key in a header. It sends ONLY to `onlyTo`, the one address the owner fixed in the environment (and, when `alsoDomain` is given, to an address of that one domain, SAIL's: the signed-in person's own box, named by the server from his record), and refuses every other address (so a code can never be mailed to another person's box by mistake).
  * With no domain of one's own, Resend's test sender ("onboarding@resend.dev") delivers only to the address the Resend account was opened with: use that address as `onlyTo`.
  * The key lives in the host's environment, never in a file of the project, and is never written to a log. A reply that is not 2xx, or no reply in 8 seconds, is a failed send.
  */
-export function resendEmailSender(apiKey: string, from: string, onlyTo: string, doFetch: typeof fetch = fetch): OtpSender {
+export function resendEmailSender(apiKey: string, from: string, onlyTo: string, doFetch: typeof fetch = fetch, alsoDomain?: string): OtpSender {
+  const domain = (alsoDomain ?? "").trim().toLowerCase().replace(/^@/, "");
   return {
     async send(d: Destination, message: string) {
       if (d.channel !== "email") throw new Error("This gateway sends e-mail only.");
-      if (d.to.trim().toLowerCase() !== onlyTo.trim().toLowerCase()) throw new Error("This sender mails only the one fixed address.");
+      const to = d.to.trim().toLowerCase();
+      if (to !== onlyTo.trim().toLowerCase() && !(domain && to.endsWith(`@${domain}`))) throw new Error("This sender mails only the fixed address (and the one mail domain it was told).");
       const ctl = new AbortController();
       const timer = setTimeout(() => ctl.abort(), 8000);
       try {
@@ -182,6 +184,6 @@ export function senderFromEnv(env: { PASSWORD_OTP_DEV_ECHO?: string; NODE_ENV?: 
   const sms: OtpSender = dev ? consoleSender : /^https:\/\/[^\s]+$/.test(url) && url.includes("{to}") && url.includes("{message}") ? httpSmsSender(url, env.OTP_SMS_AUTH_HEADER) : notConfiguredSender;
   const key = (env.OTP_EMAIL_RESEND_KEY ?? "").trim();
   const to = (env.OTP_EMAIL_TO ?? "").trim();
-  if (key && EMAIL_SHAPE.test(to)) return routedSender(sms, resendEmailSender(key, (env.OTP_EMAIL_FROM ?? "").trim() || "DSP Intranet <onboarding@resend.dev>", to));
+  if (key && EMAIL_SHAPE.test(to)) return routedSender(sms, resendEmailSender(key, (env.OTP_EMAIL_FROM ?? "").trim() || "DSP Intranet <onboarding@resend.dev>", to, fetch, "sail.in"));
   return sms;
 }

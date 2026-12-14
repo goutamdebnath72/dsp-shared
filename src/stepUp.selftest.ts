@@ -2,7 +2,7 @@
 // Run: npx tsx src/stepUp.selftest.ts
 // The step-up door's server rules: when a code is required, where it may go (and the developer's number, never in production), the pass (scope, person, time, and the withdrawal of an authority), the guard of other routes and the door's own route.
 import { OTP_TTL_SEC, type OtpDeps, type OtpRow } from "./oneTimeCode";
-import { fixedDestination, chooseDestination, choiceOf, cookieOf, developerDestination, guardStepUp, handleStepUp, isStrictSameOrigin, makePass, passCookie, passLeftSec, passValid, stepUpCookieName, stepUpKey, stepUpRequired, type StepUpRouteCtx, type StepUpScope } from "./stepUp";
+import { sailDestination, fixedDestination, chooseDestination, choiceOf, cookieOf, developerDestination, guardStepUp, handleStepUp, isStrictSameOrigin, makePass, passCookie, passLeftSec, passValid, stepUpCookieName, stepUpKey, stepUpRequired, type StepUpRouteCtx, type StepUpScope } from "./stepUp";
 
 let pass = 0, fail = 0;
 const ok = (name: string, c: boolean, d = "") => { if (c) pass++; else { fail++; console.log("FAIL", name, d); } };
@@ -121,6 +121,23 @@ const ctx = (r: ReturnType<typeof rig>, over: Partial<StepUpRouteCtx> = {}): Ste
   ok("the fixed e-mail is read only when it is shaped like an address", fixedDestination(fixedEnv)?.to === "me@example.com" && fixedDestination({ OTP_EMAIL_TO: "nope" }) === null && fixedDestination({}) === null);
   ok("with it, every code goes to that address, even in production, whatever the browser says and whoever the person is", [fixedEnv, prodFixed].every((e) => ["registered", "developer", "9111111111", undefined].every((w) => chooseDestination(e, reg, w)?.to === "me@example.com" && chooseDestination(e, null, w)?.to === "me@example.com")));
   ok("then nothing is asked, only the fixed address (masked) is told, and the person's own number is not named", !choiceOf(prodFixed, reg).asked && choiceOf(prodFixed, reg).fixedMasked === "m•••@example.com" && choiceOf(prodFixed, reg).registeredMasked === null && !JSON.stringify(choiceOf(prodFixed, reg)).includes("me@example.com"));
+  // the choice between the person's own SAIL e-mail and the administrator's fixed e-mail (owner, 2026-12-14)
+  const sail = sailDestination("Ram.Das@sail.in");
+  ok("only a name@sail.in counts as a SAIL e-mail (any case); another domain, a look-alike, nothing or a bad shape does not", sail?.to === "Ram.Das@sail.in" && sail?.channel === "email" && sailDestination("a@gmail.com") === null && sailDestination("a@sail.in.evil.com") === null && sailDestination("a@notsail.in") === null && sailDestination(null) === null && sailDestination("sail.in") === null && sailDestination("A@SAIL.IN")?.to === "A@SAIL.IN");
+  const ch = choiceOf(prodFixed, reg, sail);
+  ok("with the fixed e-mail AND a SAIL e-mail the person is asked, both addresses masked, the SAIL one first in the screen's data", ch.asked && ch.sailMasked === "R•••@sail.in" && ch.fixedMasked === "m•••@example.com" && !JSON.stringify(ch).includes("Ram.Das") && !JSON.stringify(ch).includes("me@example.com") && ch.developerMasked === null);
+  ok("with no SAIL e-mail on record nothing is asked: only the fixed address is told", !choiceOf(prodFixed, reg, null).asked && choiceOf(prodFixed, reg, null).sailMasked === null);
+  ok("without a fixed e-mail a SAIL e-mail is never offered or used", choiceOf(prodEnv, reg, sail).sailMasked === null && !choiceOf(prodEnv, reg, sail).asked && chooseDestination(prodEnv, reg, "sail", sail)?.to === "9000000001");
+  ok("'sail' sends to his own SAIL e-mail, in production too; 'fixed', nothing or anything else to the fixed address; 'sail' with none on record goes nowhere", [fixedEnv, prodFixed].every((e) => chooseDestination(e, reg, "sail", sail)?.to === "Ram.Das@sail.in" && chooseDestination(e, reg, "fixed", sail)?.to === "me@example.com" && chooseDestination(e, reg, undefined, sail)?.to === "me@example.com" && chooseDestination(e, reg, "developer", sail)?.to === "me@example.com" && chooseDestination(e, reg, "sail", null) === null));
+  {
+    const r1 = rig(), r2 = rig(), r3 = rig();
+    const viaSail = await handleStepUp({ op: "send", to: "sail" }, ctx(r1, { env: prodFixed, sailEmail: sail }));
+    const viaFixed = await handleStepUp({ op: "send", to: "fixed" }, ctx(r2, { env: prodFixed, sailEmail: sail }));
+    const none = await handleStepUp({ op: "send", to: "sail" }, ctx(r3, { env: prodFixed, sailEmail: null }));
+    ok("the route sends to the SAIL e-mail when asked, to the fixed one when asked, and says plainly when there is no SAIL e-mail", viaSail.status === 200 && viaSail.body.maskedTo === "R•••@sail.in" && viaFixed.body.maskedTo === "m•••@example.com" && none.status === 400 && /No SAIL e-mail/.test(String(none.body.error)) && r1.sent[0].to === "Ram.Das@sail.in" && r2.sent[0].to === "me@example.com" && r3.sent.length === 0);
+    const st = await handleStepUp({ op: "status" }, ctx(rig(), { env: prodFixed, sailEmail: sail }));
+    ok("the status tells the screen about the choice", (st.body.choice as { asked: boolean }).asked === true);
+  }
   ok("without it nothing changes: production still has no choice and no fixed address", chooseDestination(prodEnv, reg, "developer") === null && choiceOf(prodEnv, reg).fixedMasked === null);
 }
 

@@ -100,6 +100,13 @@ let phone = false; try { await resendEmailSender("KEY", "x", "me@example.com", f
 ok("it refuses every other address, and a phone number; nothing more was sent", other && phone && mails.length === 1);
 let down = false; try { await resendEmailSender("KEY", "x", "me@example.com", (async () => ({ ok: false, status: 403 })) as unknown as typeof fetch).send({ channel: "email", to: "me@example.com" }, "x"); } catch { down = true; }
 ok("a refusal from the e-mail service is a failed send", down);
+// ... and, when told the one domain (SAIL's), to an address of that domain only: the signed-in person's own box
+mails.length = 0;
+await resendEmailSender("KEY", "x", "me@example.com", fakeMail, "sail.in").send({ channel: "email", to: "Ram.Das@SAIL.in" }, "123456 is your code");
+let lookalike = 0;
+for (const to of ["a@sail.in.evil.com", "a@notsail.in", "a@gmail.com"]) { try { await resendEmailSender("KEY", "x", "me@example.com", fakeMail, "sail.in").send({ channel: "email", to }, "x"); } catch { lookalike++; } }
+ok("told the domain sail.in it mails that domain and the fixed address, and nothing that only looks like it", mails.length === 1 && JSON.parse(mails[0].init.body).to[0] === "Ram.Das@SAIL.in" && lookalike === 3);
+ok("the sender built from the environment carries that domain", await (async () => { const cap: string[] = []; const orig = globalThis.fetch; globalThis.fetch = (async (_u: string, i: { body: string }) => { cap.push(JSON.parse(i.body).to[0]); return { ok: true, status: 200 }; }) as unknown as typeof fetch; try { await senderFromEnv({ OTP_EMAIL_RESEND_KEY: "K", OTP_EMAIL_TO: "me@example.com" }).send({ channel: "email", to: "x@sail.in" }, "c"); } finally { globalThis.fetch = orig; } return cap[0] === "x@sail.in"; })());
 const via: string[] = [];
 const routed = routedSender({ send: async () => { via.push("rest"); } }, { send: async () => { via.push("mail"); } });
 await routed.send({ channel: "sms", to: "9876543210" }, "x"); await routed.send({ channel: "email", to: "a@b.co" }, "x");

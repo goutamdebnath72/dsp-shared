@@ -8,6 +8,8 @@
 //   - WHERE IT GOES: only to the mobile number (else e-mail) on the signed-in person's own record. The browser never names a number.
 //   - THE ONE EXCEPTION, FOR THE DEVELOPER ONLY: on a developer's machine (NODE_ENV not production AND APP_PHASE not "production") with OTP_DEV_ALT_MOBILE set, the person is asked each time where to send it: to the number on
 //     record, or to that developer number. The number is fixed in the environment, never typed on a screen and never sent by the browser (it can only say "registered" or "developer"). In production the choice does not exist.
+//   - THE E-MAIL CHOICE (owner, 2026-12-14): when the fixed e-mail below is set AND the signed-in person's own record has a SAIL e-mail (name@sail.in), the person is asked where to send the code: his own SAIL e-mail (first) or the fixed
+//     address (second, the administrator's). The browser sends only the word "sail" or "fixed"; both addresses come from the server (the person's record, the environment) and are shown MASKED. A person with no SAIL e-mail on record is not asked: the code goes to the fixed address.
 //   - THE PASS: once the right code is typed, a signed cookie (this scope, this ticket, issued at, expires at; HttpOnly, SameSite=Strict). It carries no code and no authority.
 //   - WITHDRAWAL IS AT ONCE: `since` is the moment this person's authority began (the HOD: 0). A pass issued before it is refused, so a person whose authority was withdrawn (and perhaps given again later) holds no old pass; a code
 //     asked for before is under another key and cannot be used; and the status call takes the cookie away from a person who is no longer authorised.
@@ -61,6 +63,15 @@ export function fixedDestination(env: StepUpEnv): Destination | null {
   return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) ? { channel: "email", to: email } : null;
 }
 
+/** The one mail domain a code may be sent to besides the fixed address: SAIL's own. */
+export const SAIL_MAIL_DOMAIN = "sail.in";
+
+/** The signed-in person's own SAIL e-mail (name@sail.in) as a destination; null when his record has none (any other domain does not count). */
+export function sailDestination(email: string | null | undefined): Destination | null {
+  const e = String(email ?? "").trim();
+  return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e) && e.toLowerCase().endsWith(`@${SAIL_MAIL_DOMAIN}`) ? { channel: "email", to: e } : null;
+}
+
 export interface Choice {
   /** Is the person asked where to send it? (only for the developer, never in production) */
   asked: boolean;
@@ -68,19 +79,25 @@ export interface Choice {
   developerMasked: string | null;
   /** The fixed e-mail, masked (a•••@gmail.com), when every code goes to one address: then nothing is asked */
   fixedMasked: string | null;
+  /** The person's own SAIL e-mail, masked (a•••@sail.in): offered together with the fixed address, so then `asked` is true */
+  sailMasked: string | null;
 }
 
 /** What the screen may know about the choice: whether it is asked, and the two numbers MASKED (XXXXXX1234). */
-export function choiceOf(env: StepUpEnv, registered: Destination | null): Choice {
+export function choiceOf(env: StepUpEnv, registered: Destination | null, sail: Destination | null = null): Choice {
   const fixed = fixedDestination(env);
   const dev = fixed ? null : developerDestination(env);
-  return { asked: !!dev, registeredMasked: registered && !fixed ? maskDestination(registered) : null, developerMasked: dev ? maskDestination(dev) : null, fixedMasked: fixed ? maskDestination(fixed) : null };
+  const sailOffered = fixed && sail ? sail : null;
+  return { asked: !!dev || !!sailOffered, registeredMasked: registered && !fixed ? maskDestination(registered) : null, developerMasked: dev ? maskDestination(dev) : null, fixedMasked: fixed ? maskDestination(fixed) : null, sailMasked: sailOffered ? maskDestination(sailOffered) : null };
 }
 
 /** Where this code goes. `want` is only a word from the browser; "developer" is honoured only where developerDestination allows it, anything else means the number on record. null = nowhere to send. */
-export function chooseDestination(env: StepUpEnv, registered: Destination | null, want: unknown): Destination | null {
+export function chooseDestination(env: StepUpEnv, registered: Destination | null, want: unknown, sail: Destination | null = null): Destination | null {
   const fixed = fixedDestination(env);
-  if (fixed) return fixed;
+  if (fixed) {
+    if (want === "sail") return sail; // his own SAIL e-mail, only when his record has one (null = nowhere: the person is told)
+    return fixed; // "fixed", or anything else, means the fixed address
+  }
   if (want === "developer") return developerDestination(env);
   return registered;
 }
@@ -160,6 +177,8 @@ export interface StepUpRouteCtx {
   since: number | null;
   /** The person's own destination, from his own record */
   registered: Destination | null;
+  /** The person's own SAIL e-mail (name@sail.in) from his own record, if any (see sailDestination) */
+  sailEmail?: Destination | null;
   pass: string | null;
   secret: string;
   now: number;
@@ -180,14 +199,14 @@ export async function handleStepUp(body: unknown, c: StepUpRouteCtx): Promise<St
   const required = stepUpRequired(c.env);
   const left = required ? passLeftSec(c.secret, c.scope, c.ticket, c.pass, c.now, c.since) : 0;
   const verified = !required || left > 0;
-  if (op === "status") return reply(200, { required, verified, ...(left > 0 ? { passLeftSec: left } : {}), choice: choiceOf(c.env, c.registered) });
+  if (op === "status") return reply(200, { required, verified, ...(left > 0 ? { passLeftSec: left } : {}), choice: choiceOf(c.env, c.registered, c.sailEmail ?? null) });
   if (!required) return reply(200, { ok: true, required, verified: true });
   if (!c.otp) return reply(503, { error: "The code service is not available just now. Please try again later." });
 
   const key = stepUpKey(c.scope, c.ticket, c.since);
   if (op === "send") {
-    const dest = chooseDestination(c.env, c.registered, b.to);
-    if (!dest) return reply(400, { error: b.to === "developer" ? "No developer number is set." : "No mobile number is recorded for you, so a code cannot be sent." });
+    const dest = chooseDestination(c.env, c.registered, b.to, c.sailEmail ?? null);
+    if (!dest) return reply(400, { error: b.to === "sail" ? "No SAIL e-mail is recorded for you, so a code cannot be sent there." : b.to === "developer" ? "No developer number is set." : "No mobile number is recorded for you, so a code cannot be sent." });
     const r = await sendOtp({ ...c.otp, message: c.otp.message ?? stepUpMessage(c.scope) }, key, dest);
     if (r.ok) return reply(200, { ok: true, maskedTo: r.maskedTo, expiresInSec: r.expiresInSec, resendInSec: r.resendInSec });
     return reply(r.code === "not_sent" ? 502 : 429, { ok: false, error: r.error, code: r.code, ...(r.retryAfterSec ? { retryAfterSec: r.retryAfterSec } : {}) });
