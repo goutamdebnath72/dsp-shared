@@ -5,6 +5,7 @@
 //   - "Dy. Mgr" and "Asst. Mgr", not "DM" and "AM" (the owner's choice, 2026-12-14): DM and AM mean other things to most readers (direct message, District Magistrate, morning); "Mgr." is the usual short form of Manager.
 //   - A non-executive has a pay GRADE in that column ("S-11", "S-4"...), which is not a designation: nothing is shown. An empty value or "N/A" shows nothing either.
 //   - A name without a designation is written as it is (never "NAME, null").
+//   - SENIORITY (`designationRank`): the plant's ladder, highest first: Executive Director, Chief General Manager, General Manager, Dy. General Manager, Asst. General Manager, Sr. Manager, Manager, Dy. Manager, Asst. Manager, Management Trainee; then the grades of non-executives, S-11 down to S-1. Used where two people act at once and the senior one's act stands (IMS: the first reply). Anything not on the ladder ranks 0.
 // Tested by designation.selftest.ts. To add a short form, add it to SHORT, nowhere else.
 
 const SHORT: Readonly<Record<string, string>> = {
@@ -33,4 +34,19 @@ export function nameWithDesignation(name: string | null | undefined, raw: string
   const n = String(name ?? "").trim();
   const d = officerDesignation(raw);
   return n && d ? `${n}, ${d}` : n;
+}
+
+/** The plant's ladder of designations, lowest first; the rank of a designation is its place here (an executive is always above every grade). */
+const LADDER: readonly string[] = ["management trainee", "asst. manager", "dy. manager", "manager", "sr. manager", "asst. general manager", "dy. general manager", "general manager", "chief general manager", "executive director"];
+/** Grades of non-executives sit below the whole ladder: S-1 is 1 ... S-11 is 11. */
+const GRADE_NUMBER = /^s\s*-?\s*(\d{1,2})$/i;
+const GRADE_TOP = 11;
+
+/** How senior a designation is: bigger is more senior. A pay grade ("S-11") ranks by its number below every executive designation; an unknown, empty or "N/A" value ranks 0 (junior to all). */
+export function designationRank(raw: string | null | undefined): number {
+  const text = String(raw ?? "").trim().replace(/\s+/g, " ").toLowerCase();
+  const grade = GRADE_NUMBER.exec(text);
+  if (grade) return Math.min(Number(grade[1]), GRADE_TOP);
+  const at = LADDER.indexOf(text);
+  return at < 0 ? 0 : GRADE_TOP + 1 + at;
 }
