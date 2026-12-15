@@ -129,7 +129,7 @@ export function StepUpDoor({ endpoint, scope, sendText, sendNote, keptMinutes = 
 
   /** The places the person may choose between, in the order shown (the first is already chosen): his own SAIL e-mail then the administrator's e-mail; or, on a developer's machine only, the number on record then the developer's number. */
   const options: Array<[SendWord, string]> = !choice?.asked ? [] : choice.sailMasked && choice.fixedMasked
-    ? [["sail", `Your SAIL e-mail (${choice.sailMasked})`], ["fixed", `The administrator's e-mail (${choice.fixedMasked})`]]
+    ? [["sail", `Your SAIL e-mail (${choice.sailMasked})`], ["fixed", `The admin's e-mail (${choice.fixedMasked})`]]
     : [["registered", `The number on record${choice.registeredMasked ? ` (${choice.registeredMasked})` : ""}`], ["developer", `The developer's own number (${choice.developerMasked ?? ""})`]];
   const sendTo: SendWord = options.some(([v]) => v === picked) ? (picked as SendWord) : (options[0]?.[0] ?? "registered");
 
