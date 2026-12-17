@@ -1,5 +1,7 @@
 # dsp-shared
 
+Notes about this code are in `docs/` (index: `docs/README.md`), for example the one error log of all three apps.
+
 Code that the **DSP Intranet**, **ESS** and **IMS** share, kept in ONE place, so a change here reaches both apps and nobody has to hunt for a second copy.
 
 Today it holds these files (the first five are rules and logic, the rest are the pieces of the top bar that ESS and IMS share):
