@@ -69,7 +69,10 @@ export function PictureModal({ open, onOpenChange, width, height, title, caption
           onOpenAutoFocus={() => { opener.current = document.activeElement; }}
           onCloseAutoFocus={(e) => { e.preventDefault(); (opener.current as HTMLElement | null)?.focus?.(); }}
           onClick={close}
+          // Escape closes THIS picture only (Radix does that): I stop the key here so that a window behind it, which also closes on Escape (the intranet's search window), does not close with it.
+          data-escape-own="true"
           onKeyDown={(e) => {
+            if (e.key === "Escape") e.nativeEvent.stopPropagation();
             if (!series || !pos) return;
             if (e.key === "ArrowLeft") { e.preventDefault(); if (pos.hasPrev) series.onPrev(); }
             if (e.key === "ArrowRight") { e.preventDefault(); if (pos.hasNext) series.onNext(); }
