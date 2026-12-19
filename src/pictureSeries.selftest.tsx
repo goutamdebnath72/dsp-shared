@@ -32,5 +32,9 @@ const lone = renderToStaticMarkup(createElement(PictureModal, { ...base, open: f
 ok("a modal with no series and a closed modal with a series both draw nothing", lone === "" && renderToStaticMarkup(createElement(PictureModal, { ...base, open: false, series: { index: 0, count: 3, onPrev: noop, onNext: noop } })) === "");
 ok("with a series the picture leaves room for an arrow at each side (4 rem), alone it keeps the old 1 rem", SERIES_MARGIN_REM === 4 && String(pictureBoxStyle(1600, 900, { marginRem: SERIES_MARGIN_REM }).width).includes("100vw - 8rem") && String(pictureBoxStyle(1600, 900).width).includes("100vw - 2rem"));
 
+import { readFileSync } from "node:fs";
+const modalSource = readFileSync(new URL("./PictureModal.tsx", import.meta.url), "utf8");
+ok("the modal hides its picture through the shared capture shield (screenshots, focus loss, printing) unless switched off", /useCaptureShield\(shield && open\)/.test(modalSource) && /shield = true/.test(modalSource) && /data-picture-modal-covered/.test(modalSource));
+
 console.log(`pictureSeries: ${pass} passed, ${fail} failed`);
 if (fail) process.exit(1);

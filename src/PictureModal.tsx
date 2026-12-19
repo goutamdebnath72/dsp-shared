@@ -7,6 +7,7 @@
 // outside it, the cross, or Escape closes the modal and the reader is back exactly where he was. Whatever is the picture goes in `children` and fills the box (an <img> with h-full w-full object-contain, and anything drawn over it, such as the red marks of a guide).
 //   * It is a Radix dialog, like every dialog of the apps, so it can be opened from INSIDE another dialog (a guide's pop-up): the two are layered correctly, Escape closes the picture only, and a click on the picture is not "outside" the pop-up behind it.
 //   * The picture is a guarded picture (data-photo, dsp-shared ImageGuard): no right-click, no drag, nothing printed.
+//   * It also hides itself while the window is not the active one, when a screenshot shortcut is pressed and while printing (captureShield.ts; my rule, 2026-12-19: every enlarged picture of every app). A photograph of the screen cannot be stopped by any page.
 //   * The page behind does not scroll while it is open (Radix), and the focus goes back to the picture that was clicked (also after Escape).
 //   * Nothing here knows the app: sizes are rem and the picture's own pixels; colours are the layer's own (dark).
 
@@ -16,6 +17,7 @@ import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { cn } from "./cn";
 import { pictureBoxStyle, type PictureBoxOptions } from "./pictureBox";
 import { seriesPosition } from "./pictureSeries";
+import { CAPTURE_NOTICE, useCaptureShield } from "./captureShield";
 
 /** Where the open picture is in a series (pictureSeries.ts), and how to step. Left out = one picture alone, as before. */
 export interface PictureModalSeries {
@@ -42,6 +44,8 @@ export interface PictureModalProps extends PictureBoxOptions {
   hint?: React.ReactNode;
   /** A series of pictures: a round left and a round right arrow beside the picture (and the keys ← →), and "2 / 5" under it. The picture, its size, title and caption are the open picture's own; the page changes them when onPrev / onNext is called. */
   series?: PictureModalSeries;
+  /** Hide the picture when the window loses focus, on a screenshot shortcut and while printing (default true; one rule for every app). */
+  shield?: boolean;
 }
 
 export const PICTURE_MODAL_HINT = "Click the picture to close";
@@ -49,7 +53,8 @@ export const PICTURE_MODAL_HINT = "Click the picture to close";
 /** Room kept at each side of the picture for an arrow, in rem, when there is a series (an arrow is 2.75rem wide). */
 export const SERIES_MARGIN_REM = 4;
 
-export function PictureModal({ open, onOpenChange, width, height, title, caption, children, hint = PICTURE_MODAL_HINT, maxScale, reserveRem, marginRem, series }: PictureModalProps) {
+export function PictureModal({ open, onOpenChange, width, height, title, caption, children, hint = PICTURE_MODAL_HINT, maxScale, reserveRem, marginRem, series, shield = true }: PictureModalProps) {
+  const covered = useCaptureShield(shield && open);
   const pos = series && series.count > 1 ? seriesPosition(series.index, series.count) : null;
   const close = () => onOpenChange(false);
   // A dialog with no trigger of its own would leave the focus on the page's body when it closes (and the pop-up behind it would lose its place): I note what had the focus when the picture opened and give it back.
@@ -83,7 +88,7 @@ export function PictureModal({ open, onOpenChange, width, height, title, caption
             </RadixDialog.Close>
           </div>
           <div data-photo="picture-modal" data-picture-modal-box className="relative shrink-0 overflow-hidden rounded-lg shadow-2xl" style={pictureBoxStyle(width, height, { maxScale, reserveRem, marginRem: marginRem ?? (pos ? SERIES_MARGIN_REM : undefined) })}>
-            {children}
+            {covered ? <div data-picture-modal-covered className="grid h-full w-full place-items-center bg-slate-900 p-6 text-center text-base font-bold leading-snug text-white">{CAPTURE_NOTICE}</div> : children}
           </div>
           {caption && <p className="max-w-[min(100%,60rem)] shrink-0 text-center text-xs leading-snug text-slate-200">{caption}</p>}
           {(pos || hint) && (

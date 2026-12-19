@@ -9,6 +9,7 @@
 //   * for a few seconds when a screenshot shortcut is pressed (PrintScreen; Win + Shift + S; Cmd + Shift + 3 / 4 / 5), and the clipboard is then overwritten with the notice, so a PrintScreen does not leave the picture there;
 //   * while a print or "Save as PDF" is under way.
 // What no page can do, and this does NOT claim: stop a photograph of the screen, a screen capture that does not take the window's focus, or a capture made at the very instant of PrintScreen (the browser is told only after the key is up).
+// `overwriteClipboard` (default true) is switched off by ImageGuard, which uses this same hook for ALL pictures of a page: a person who takes a screenshot of a page must not find the notice instead of it on the clipboard.
 // Usage: `const covered = useCaptureShield();` then hide the picture (and draw CAPTURE_NOTICE over its place) while `covered` is true. Pure rule: isCaptureKey.
 
 import { useEffect, useRef, useState } from "react";
@@ -35,7 +36,7 @@ export function isCaptureKey(e: CaptureKeyLike): boolean {
 }
 
 /** True while the diagram must be hidden. Starts false on the server, and is worked out on the page as soon as it is there. */
-export function useCaptureShield(enabled = true): boolean {
+export function useCaptureShield(enabled = true, overwriteClipboard = true): boolean {
   const [away, setAway] = useState(false);
   const [held, setHeld] = useState(false);
   const timer = useRef<number | undefined>(undefined);
@@ -51,7 +52,7 @@ export function useCaptureShield(enabled = true): boolean {
     const onKey = (e: KeyboardEvent) => {
       if (!isCaptureKey(e)) return;
       hold();
-      if (e.type === "keyup") navigator.clipboard?.writeText(CAPTURE_NOTICE).catch(() => {});
+      if (overwriteClipboard && e.type === "keyup") navigator.clipboard?.writeText(CAPTURE_NOTICE).catch(() => {});
     };
     refresh();
     window.addEventListener("blur", refresh);
@@ -69,7 +70,7 @@ export function useCaptureShield(enabled = true): boolean {
       window.removeEventListener("beforeprint", hold);
       window.clearTimeout(timer.current);
     };
-  }, [enabled]);
+  }, [enabled, overwriteClipboard]);
 
   return enabled && (away || held);
 }

@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import ImageGuard from "./ImageGuard";
-import { IMAGE_GUARD_CSS, imageFetchAllowed, isGuardedElement, pictureRouteAllowed, refusePicture } from "./pictureGuard";
+import { IMAGE_GUARD_CSS, PICTURE_COVERED_ATTR, imageFetchAllowed, isGuardedElement, pictureRouteAllowed, refusePicture } from "./pictureGuard";
 
 let pass = 0, fail = 0;
 const ok = (name: string, c: boolean, d = "") => { if (c) pass++; else { fail++; console.log("FAIL", name, d); } };
@@ -24,5 +24,7 @@ ok("the guard puts that style on the page by itself (no app needs a rule in its 
 const guard = readFileSync("src/ImageGuard.tsx", "utf8");
 ok("the guard refuses the right-click menu and the drag in the capture phase on the whole document, and cleans up after itself", /addEventListener\("contextmenu", refuse, true\)/.test(guard) && /addEventListener\("dragstart", refuse, true\)/.test(guard) && /removeEventListener\("contextmenu"/.test(guard) && /removeEventListener\("dragstart"/.test(guard));
 
+ok("every picture of the page is hidden by one attribute on <html> (img, picture, canvas, video, inline background pictures), with a notice, and the rule uses rem only", IMAGE_GUARD_CSS.includes(`html[${PICTURE_COVERED_ATTR}] :is(img,picture,canvas,video,[style*="background-image"]){visibility:hidden!important}`) && IMAGE_GUARD_CSS.includes(`html[${PICTURE_COVERED_ATTR}]::after`) && !/\d+px/.test(IMAGE_GUARD_CSS) && PICTURE_COVERED_ATTR === "data-picture-covered");
+ok("the guard sets and removes that attribute from the capture shield, without overwriting the clipboard, and removes it when it unmounts", /useCaptureShield\(true, false\)/.test(guard) && /setAttribute\(PICTURE_COVERED_ATTR/.test(guard) && /removeAttribute\(PICTURE_COVERED_ATTR\)/.test(guard));
 console.log(`pictureGuard: ${pass} passed, ${fail} failed`);
 if (fail > 0) process.exit(1);

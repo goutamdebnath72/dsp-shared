@@ -49,5 +49,10 @@ export function refusePicture(): Response {
  * The style side of the rule, put on every page by ImageGuard: a picture or an icon cannot be dragged out, selected or long-pressed into a menu, and "Print / Save as PDF" leaves out every picture, icon, canvas, video and every background
  * picture (a gradient is a background picture too; the printed page is plain).
  */
+/** The attribute ImageGuard puts on <html> while every picture of the page must be hidden (the window is not the active one, a screenshot shortcut was pressed). My rule, 2026-12-19: ALL pictures, not only the guide diagrams. */
+export const PICTURE_COVERED_ATTR = "data-picture-covered";
+
 export const IMAGE_GUARD_CSS = `img,canvas,video,svg{-webkit-user-drag:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-@media print{img,picture,canvas,video,svg,object,embed{display:none!important}*{background-image:none!important}}`;
+@media print{img,picture,canvas,video,svg,object,embed{display:none!important}*{background-image:none!important}}
+html[${PICTURE_COVERED_ATTR}] :is(img,picture,canvas,video,[style*="background-image"]){visibility:hidden!important}
+html[${PICTURE_COVERED_ATTR}]::after{content:"Pictures are hidden while this window is not the active one.";position:fixed;left:50%;bottom:1.5rem;transform:translateX(-50%);z-index:2147483647;max-width:90vw;padding:0.5rem 1rem;border-radius:999rem;background:#0f172a;color:#fff;font:600 0.875rem/1.25rem system-ui,sans-serif;pointer-events:none}`;
