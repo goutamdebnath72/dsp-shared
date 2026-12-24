@@ -4,7 +4,7 @@
 // Both are O(1) per call and bounded in memory (a key table that grows past MAX_KEYS drops its expired and then its oldest keys), so they cost the request nothing worth measuring.
 // The honest limit: the tables live in the memory of one server copy. On Vercel a burst can be served by several copies, each with its own table, so the real ceiling for a determined caller is
 // (the limit x the copies that answer). That still stops a script from one machine at full speed and the casual guessing; a limit shared by every copy would need a store they all reach (the database).
-// Who is calling: I use the login's ticket as the key when there is one, else the address Vercel puts in x-forwarded-for (Vercel overwrites a value the caller sends).
+// Who is calling: I use the sign-in's ticket as the key when there is one, else the address Vercel puts in x-forwarded-for (Vercel overwrites a value the caller sends).
 
 import { DateTime } from "luxon";
 

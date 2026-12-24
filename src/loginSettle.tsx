@@ -1,6 +1,6 @@
 // src/loginSettle.tsx   (dsp-shared)
 //
-// THE SLIGHT SETTLE OF A SIGN-IN PAGE WHEN IT ARRIVES. When a sign-in page opens (typed address, redirect, or the reload after a log out), its parts do not simply appear: they land with a small, quick shake from side to side that dies away in about half a second.
+// THE SLIGHT SETTLE OF A SIGN-IN PAGE WHEN IT ARRIVES. When a sign-in page opens (typed address, redirect, or the reload after a sign-out), its parts do not simply appear: they land with a small, quick shake from side to side that dies away in about half a second.
 // IMS's sign-in page had it by accident (the page is drawn by the browser first and its fonts arrive a moment later); this module makes it a property of the page, the same in IMS and ESS, and one place to tune:
 //   <LoginSettleStyle />                      once on the page: puts the @keyframes on it (and switches the shake off for any part that carries the style, for a person who asked their system for less motion)
 //   style={loginSettleStyle()}                on each part that settles (the text block, the card). No wrapper element is added, so no layout changes.

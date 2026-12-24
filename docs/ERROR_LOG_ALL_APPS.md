@@ -8,7 +8,7 @@ The code was written and tested on 15 December 2026. It is committed and pushed 
 ## 1. What problem it solves
 
 On Vercel there is no terminal and no browser console that the developer can see. When something fails, the screen shows only a short red message, for example "The code service could not answer just now".
-The real reason (a missing setting, an old copy of a shared file, a database refusing a login) is known only to the server.
+The real reason (a missing setting, an old copy of a shared file, a database refusing a sign-in) is known only to the server.
 
 The Intranet already had an **error log**: a table in the database that keeps one row for every different error, with a count. On 14 December 2026 it found three real faults that nobody could see on screen:
 
@@ -51,8 +51,8 @@ Why not three tables: three places to read, three digests, and the same code cop
         ▼   mask → fingerprint → rank by fixed patterns
    ┌─────────────────────────────┬───────────────────────────────────────────┐
    │ INTRANET                    │ ESS and IMS                               │
-   │ writes directly (own login) │ write ONLY through the function           │
-   │ + ranks unknown ones with   │ error_intake.log_error (their logins      │
+   │ writes directly (own sign-in) │ write ONLY through the function           │
+   │ + ranks unknown ones with   │ error_intake.log_error (their sign-ins      │
    │   the AI model              │ ess_app / ims_app cannot touch the table) │
    │ + announces serious ones    │                                           │
    └─────────────────────────────┴───────────────────────────────────────────┘
@@ -103,7 +103,7 @@ The table is closed to the browser (row level security on, nothing granted to `a
 
 ## 6. Who may write, and how (the safety design)
 
-| App | Database login | How it writes |
+| App | Database sign-in | How it writes |
 |---|---|---|
 | Intranet | `postgres` (owner) | directly into `public.app_error_log` |
 | ESS | `ess_app` (restricted) | only by calling `error_intake.log_error(...)` |
@@ -174,7 +174,7 @@ Every line shows the **app** (`intranet`, `ess`, `ims`), the rank, the status, t
    - `… is not a function` right after a change in dsp-shared → Vercel has an old copy (section 12).
    - `No gateway is set up to send one-time codes` → a setting for e-mail or SMS is missing on Vercel.
    - `IMS_ACCESS_DATABASE_URL is not set` → that setting is missing on Vercel.
-   - `relation "…" does not exist`, `permission denied for …` → a SQL file was not run, or a login lacks a right.
+   - `relation "…" does not exist`, `permission denied for …` → a SQL file was not run, or a sign-in lacks a right.
 4. A setting added on Vercel is read only by a **new deployment**: Deployments → latest → Redeploy.
 
 ## 11. Where every piece lives

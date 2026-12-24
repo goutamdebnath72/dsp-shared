@@ -2,9 +2,9 @@
 
 // src/login/NeuLoginCard.tsx   (dsp-shared)
 //
-// The embossed round sign-in card (the circle with the SAIL logo, "SIGN IN", two fields and a Login button), and the green "Welcome Back!" side it flips to when sign-in succeeds.
+// The embossed round sign-in card (the circle with the SAIL logo, "SIGN IN", two fields and a Sign-in button), and the green "Welcome Back!" side it flips to when sign-in succeeds.
 // It is ONLY the look and the small interface habits: the eye that shows the password, the Caps Lock warning, the wobble on a mistake, the flip.
-// THE CARD TURNS OVER ONLY WHEN THE SIGN-IN IS RIGHT (owner, 2026-12-18; before, it turned at the click and turned back on a mistake). While the server answers (status "submitting") the card stays on its front and a small ring turns in the Login button; on success it turns over
+// THE CARD TURNS OVER ONLY WHEN THE SIGN-IN IS RIGHT (owner, 2026-12-18; before, it turned at the click and turned back on a mistake). While the server answers (status "submitting") the card stays on its front and a small ring turns in the Sign-in button; on success it turns over
 // and the tick draws itself (status "success"); on a mistake it never moves: the two fields wobble and turn red (status "idle" with an error).
 // It knows nothing about NextAuth, password rules, redirects or who the user is. The page that uses it keeps the values, calls the server, and tells the card what to show through the props below.
 //
@@ -29,7 +29,7 @@ export const NEU_HALF_TURN_MS = 350;
 export const NEU_DRAW_MS = 750;
 export const NEU_HOLD_MS = 450;
 
-/** How long a page should keep the green side on screen once sign-in has succeeded, before it opens the next page: the rest of the turn up to the half, the drawing of the tick, and a short hold. (The turn starts at the success, so this no longer depends on when Login was pressed.) */
+/** How long a page should keep the green side on screen once sign-in has succeeded, before it opens the next page: the rest of the turn up to the half, the drawing of the tick, and a short hold. (The turn starts at the success, so this no longer depends on when Sign-in was pressed.) */
 export function neuSuccessHoldMs(): number {
   return NEU_HALF_TURN_MS + NEU_DRAW_MS + NEU_HOLD_MS;
 }
@@ -55,21 +55,21 @@ export interface NeuLoginCardProps {
   password: string;
   onPasswordChange: (value: string) => void;
 
-  /** idle = ready (the front), submitting = the front stays and the Login button shows a turning ring while the server answers, success = the card turns over and the tick draws itself on the back. A change from submitting back to idle is a mistake: the card does not move, the fields wobble. */
+  /** idle = ready (the front), submitting = the front stays and the Sign-in button shows a turning ring while the server answers, success = the card turns over and the tick draws itself on the back. A change from submitting back to idle is a mistake: the card does not move, the fields wobble. */
   status: NeuLoginStatus;
   /** What went wrong, or null. Both fields turn red while it is not null. */
   error: React.ReactNode | null;
   /** Change this number on every mistake (even the same one twice) and the fields wobble again. */
   shakeKey: number;
-  /** Called when the person presses Login or Enter. The card has already stopped the browser's own form submit. */
+  /** Called when the person presses Sign-in or Enter. The card has already stopped the browser's own form submit. */
   onSubmit: () => void;
 
   submitLabel?: string;
-  /** The back while the tick is being drawn, and the word in the Login button while the server answers. */
+  /** The back while the tick is being drawn, and the word in the Sign-in button while the server answers. */
   pending?: { title: string; subtitle: string; note: string };
   /** The back once sign-in has succeeded. */
   success: { title: string; subtitle: string; note: string };
-  /** Something small below the Login button (for example a "Not you?" link). */
+  /** Something small below the Sign-in button (for example a "Not you?" link). */
   footer?: React.ReactNode;
   /** Extra classes for the card's outer box (its place in the page: order, alignment). They go HERE and not on a wrapper, because the card's width is a percentage of its own parent. */
   className?: string;

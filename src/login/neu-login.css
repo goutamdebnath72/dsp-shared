@@ -4,7 +4,7 @@
    Needs from the app: the `[data-theme="dark"]` attribute on <html> (the dark values below switch on it). Needs nothing else, so this file and NeuLoginCard.tsx work in any app unchanged.
    Import it once, right after `@import "tailwindcss";` in the app's globals.css: @import "../node_modules/dsp-shared/src/login/neu-login.css"; */
 
-/* Embossed (neumorphic) circular login card surfaces & states */
+/* Embossed (neumorphic) circular sign-in card surfaces & states */
 :root {
   --neu-surface: linear-gradient(145deg, #eaf1f8 0%, #dde5f0 55%, #d3dce8 100%);
   --neu-success-surface: linear-gradient(145deg, #e8f6f0 0%, #d8ece3 55%, #cbe2d8 100%);
@@ -168,7 +168,7 @@
 .neu-tilt { animation: neu-tilt 0.48s ease-in-out; }
 .neu-pop { animation: neu-pop-in 0.45s 0.25s both; }
 
-/* The small ring that turns inside the Login button while the server's answer is awaited (NeuLoginCard.tsx): the card stays on its front then, and turns over only when the sign-in is right. A ring of ONE even thickness (a conic gradient cut by a ring-shaped mask; CSS borders of two colours taper where they meet, which looked like two thicknesses) whose tail fades out. Its colour is the text colour of the button. */
+/* The small ring that turns inside the Sign-in button while the server's answer is awaited (NeuLoginCard.tsx): the card stays on its front then, and turns over only when the sign-in is right. A ring of ONE even thickness (a conic gradient cut by a ring-shaped mask; CSS borders of two colours taper where they meet, which looked like two thicknesses) whose tail fades out. Its colour is the text colour of the button. */
 .neu-wait-ring { width: calc(1.15 * var(--u)); height: calc(1.15 * var(--u)); border-radius: 50%; background: conic-gradient(from 0deg, transparent 0deg, currentColor 300deg, transparent 300deg); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 0.16 * var(--u)), #000 calc(100% - 0.16 * var(--u) + calc(0.03 * var(--u)))); mask: radial-gradient(farthest-side, transparent calc(100% - 0.16 * var(--u)), #000 calc(100% - 0.16 * var(--u) + calc(0.03 * var(--u)))); animation: neu-wait-spin 0.9s linear infinite; }
 @keyframes neu-wait-spin { to { transform: rotate(360deg); } }
 

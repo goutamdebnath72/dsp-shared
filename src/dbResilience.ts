@@ -32,7 +32,7 @@ export async function withDbRetry<T>(fn: () => Promise<T>, attempts = 2, delayMs
 /**
  * I close an old connection pool LATER, not now. In dev, a hot reload replaces the DataSource while requests
  * that started a moment earlier are still running queries on the old one; closing it immediately is what
- * produced "Connection terminated" / "Cannot use a pool after calling end" right after login. So I leave the old pool
+ * produced "Connection terminated" / "Cannot use a pool after calling end" right after sign-in. So I leave the old pool
  * to finish its work and close it after `drainMs`.
  */
 export function retireDataSource(

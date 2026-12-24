@@ -1,6 +1,6 @@
 // src/stepUp.ts
 //
-// THE STEP-UP DOOR, FOR ALL THREE APPS: a place that must not open to a person on his login alone opens only after a one-time code, sent to a phone, has been typed (owner, 2026-12-12). SERVER ONLY (it uses node:crypto);
+// THE STEP-UP DOOR, FOR ALL THREE APPS: a place that must not open to a person on his sign-in alone opens only after a one-time code, sent to a phone, has been typed (owner, 2026-12-12). SERVER ONLY (it uses node:crypto);
 // the screen is src/StepUpDoor.tsx. Pure: the clock, the secret, the environment, the person's authority and the code machinery come in, so every rule is tested without a phone or a database.
 // Each place has a SCOPE (its own name): a code asked for one scope opens only that scope, and never a password change.
 //   - THE CODE: src/oneTimeCode.ts, kept under the key "<scope>:<ticket>@<since>".

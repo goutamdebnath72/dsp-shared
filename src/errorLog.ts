@@ -2,8 +2,8 @@
 //
 // THE ERROR LOG, FOR ALL THREE APPS (owner, 2026-12-15): ONE table, public.app_error_log, one row per DISTINCT error with a count, and a column `app` (intranet / ess / ims) that says whose it is. One table because the owner reads
 // one place (npm run errors in the intranet), gets one daily digest, and the three apps share one database. SERVER ONLY (it uses node:crypto).
-//   - THE INTRANET writes with its own database login and keeps the triage by model, the alerts, the digest and the command (its src/lib/errorLog).
-//   - ESS AND IMS have restricted database logins (ess_app, ims_app) that cannot touch public.app_error_log. They write through ONE function only, error_intake.log_error (sql 35_error_log_all_apps.sql): it can add or count an error
+//   - THE INTRANET writes with its own database sign-in and keeps the triage by model, the alerts, the digest and the command (its src/lib/errorLog).
+//   - ESS AND IMS have restricted database sign-ins (ess_app, ims_app) that cannot touch public.app_error_log. They write through ONE function only, error_intake.log_error (sql 35_error_log_all_apps.sql): it can add or count an error
 //     and nothing else, so an app that is broken into cannot read, change or empty the log.
 // What every app does the same way, from here: mask (errorScrub.ts), find the group (the fingerprint), rank by the fixed patterns (errorTriage.ts), limit what arrives (30 server records a minute), never throw, never call console.error
 // itself (the server hook would report its own report), and only in production (and not when ERROR_LOG=off): a development run has its own files.

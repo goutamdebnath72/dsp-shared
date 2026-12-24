@@ -4,7 +4,7 @@
 // intranet, by the HOD of C&IT or the person the HOD authorised. So IMS opens the intranet in a new tab with a QUESTION in the address, and the intranet's search bar asks it by itself:
 //   https://<intranet>/?ask=add%20pax%2042046%20for%20Stores%20at%20Main%20Gate
 // The question is an ordinary one the search bar already understands ("add pax ...", "change pax ..."), so the editor opens on the right tab with the department, the location and the number filled in, and the person
-// need not type anything. A visitor who is not signed in gets the sign-in window at once; after the login the same question is answered by itself. A person who may not change the directory is told so.
+// need not type anything. A visitor who is not signed in gets the sign-in window at once; after the sign-in the same question is answered by itself. A person who may not change the directory is told so.
 // The link may also say WHO is asking (the ticket number of the person signed in to IMS): a visitor who is not signed in to the intranet then finds the sign-in window already holding that number, and is asked for the password only. It is a convenience: nothing is signed in by it.
 // Pure: no browser, no server. Exports: PAX_LINK_PARAM, PAX_LINK_TICKET_PARAM, PAX_LINK_NONCE_PARAM, INTRANET_WINDOW_NAME, withClickMark, readAskedClick, paxFixQuestion, MANAGE_PAX_QUESTION, intranetAskLink, readAskedQuestion, readAskedTicket. Written here, read by IMS (builds the link) and the intranet (reads it, and its self-test keeps its own parser honest against these sentences).
 

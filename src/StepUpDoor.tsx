@@ -2,7 +2,7 @@
 
 // src/StepUpDoor.tsx
 //
-// THE SCREEN OF THE STEP-UP DOOR, FOR ALL THREE APPS (the server half is src/stepUp.ts). Wrap a page that must not open on a login alone:
+// THE SCREEN OF THE STEP-UP DOOR, FOR ALL THREE APPS (the server half is src/stepUp.ts). Wrap a page that must not open on a sign-in alone:
 //   <StepUpDoor endpoint="/api/step-up" scope="admin" opens="the admin pages" keptMinutes={15}> ...the page... </StepUpDoor>
 // Until a one-time code is typed it shows ONLY the glass card (src/GlassyOtp.tsx): the page inside is not drawn at all, so it sends no request. Once open it is drawn; when the pass runs out (its own timer) or the server says the
 // person is no longer authorised (it asks every 30 seconds and when the window comes back to the front), the card comes back over it and the page stays in place underneath, hidden, with whatever was typed in it.

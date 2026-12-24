@@ -21,4 +21,4 @@ if (now !== LOCKED_FINGERPRINT) {
   console.log("0 passed, 1 failed");
   process.exit(1);
 }
-console.log("login lock selftest: 1 passed, 0 failed");
+console.log("sign-in lock selftest: 1 passed, 0 failed");
