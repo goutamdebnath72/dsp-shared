@@ -92,7 +92,7 @@ export default function NeuLoginCard({
   error,
   shakeKey,
   onSubmit,
-  submitLabel = "Login",
+  submitLabel = "Sign in",
   pending = { title: "Signing in", subtitle: "Credentials accepted", note: "Please wait..." },
   success,
   footer,
