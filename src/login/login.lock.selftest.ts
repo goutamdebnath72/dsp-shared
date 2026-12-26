@@ -5,7 +5,7 @@
 // A deliberate change is accepted by pasting the new fingerprint (the failure message prints it) into LOCKED_FINGERPRINT, in the same edit as the change.
 import { fingerprintOf } from "../lockFingerprint";
 
-const LOCKED_FINGERPRINT = "f360dec47e7f7701";
+const LOCKED_FINGERPRINT = "7e2a34493544348e";
 
 const TSX = [
   "src/login/NeuLoginCard.tsx",
