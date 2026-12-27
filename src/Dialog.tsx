@@ -2,43 +2,75 @@
 
 // src/Dialog.tsx   (dsp-shared: the ONE dialog of every app; Radix underneath, the look set here).
 // Import: import { DialogRoot, DialogContent, DialogTitle } from "dsp-shared/Dialog";
+//
+// THE CLOSE CROSS (my request, 2026-12-27): every dialog closes with the one shared cross (ModalCloseX.tsx: two white hairlines standing outside the window beside its top-right corner, sized to the window), not a button inside it.
+// So the dialog is made of two boxes: the FRAME (the Radix content: it is centred, as wide as the window and it does not clip) and the WINDOW inside it (the card: border, padding, scrolling; it is where `className` goes, as before). The cross stands in the frame, outside the window, so the window's own scrolling cannot cut it.
+// In a screen narrower than 64rem there is no room beside the window: the cross stands inside its top-right corner, in ink colour. In a wide screen a window never takes more than the width left after the room for the cross.
+// `frameClassName` is for the frame only (the layer: `z-[90]`); `variant="drawer"` is a panel fixed to a side of the screen (className sets its place and size; its cross is inside its corner).
 
 import * as React from "react";
 import { Dialog as RadixDialog } from "radix-ui";
-import { X } from "lucide-react";
 import { cn } from "./cn";
+import ModalCloseX, { modalXRem } from "./ModalCloseX";
 
 export const DialogRoot = RadixDialog.Root;
 export const DialogTrigger = RadixDialog.Trigger;
 export const DialogClose = RadixDialog.Close;
 
+const OVERLAY = "fixed inset-0 z-50 bg-black/70 backdrop-blur-sm data-[state=open]:animate-[rise_0.18s_ease-out]";
+const WINDOW = "relative max-h-[90dvh] w-[min(36rem,calc(100vw-2rem))] overflow-y-auto rounded-[1.75rem] border border-line bg-card-solid p-6 text-ink shadow-[0_2rem_5rem_-1.25rem_rgb(0_0_0/0.45)] sm:p-7 lg:max-w-[calc(100vw-14.5rem)]";
+
+/** The window, which tells its frame how big the cross is (the frame is as wide as its window, so it cannot measure itself with container units): the cross follows the window's width as it changes. */
+function DialogWindow({ className, children }: { className?: string; children: React.ReactNode }) {
+  const box = React.useRef<HTMLDivElement>(null);
+  React.useLayoutEffect(() => {
+    const el = box.current;
+    const frame = el?.parentElement;
+    if (!el || !frame) return;
+    const set = () => frame.style.setProperty("--modal-x", `${modalXRem(el.offsetWidth / parseFloat(getComputedStyle(document.documentElement).fontSize || "16"))}rem`);
+    set();
+    const watch = new ResizeObserver(set);
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, []);
+  return <div ref={box} className={cn(WINDOW, className)}>{children}</div>;
+}
+
 export function DialogContent({
   className,
+  frameClassName,
   children,
   showClose = true,
+  variant = "centered",
   ...props
 }: React.ComponentPropsWithoutRef<typeof RadixDialog.Content> & {
   showClose?: boolean;
+  frameClassName?: string;
+  variant?: "centered" | "drawer";
 }) {
+  if (variant === "drawer") {
+    return (
+      <RadixDialog.Portal>
+        <RadixDialog.Overlay className={OVERLAY} />
+        <RadixDialog.Content
+          className={cn("fixed z-50 overflow-y-auto border border-line bg-card-solid text-ink shadow-[0_2rem_5rem_-1.25rem_rgb(0_0_0/0.45)] focus:outline-none", className)}
+          {...props}
+        >
+          {children}
+          {showClose && <ModalCloseX place="inside" label="Close" style={{ "--modal-x": "1.5rem" } as React.CSSProperties} />}
+        </RadixDialog.Content>
+      </RadixDialog.Portal>
+    );
+  }
   return (
     <RadixDialog.Portal>
-      <RadixDialog.Overlay className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm data-[state=open]:animate-[rise_0.18s_ease-out]" />
+      <RadixDialog.Overlay className={OVERLAY} />
       <RadixDialog.Content
-        className={cn(
-          "fixed left-1/2 top-1/2 z-50 w-[min(36rem,calc(100vw-2rem))] max-h-[90dvh] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-[1.75rem] border border-line bg-card-solid p-6 text-ink shadow-[0_2rem_5rem_-1.25rem_rgb(0_0_0/0.45)] focus:outline-none sm:p-7",
-          className
-        )}
+        className={cn("fixed left-1/2 top-1/2 z-50 w-max -translate-x-1/2 -translate-y-1/2 focus:outline-none", frameClassName)}
         {...props}
       >
-        {children}
-        {showClose && (
-          <RadixDialog.Close
-            aria-label="Close dialog"
-            className="press absolute right-4 top-4 grid size-9 cursor-pointer place-items-center rounded-xl text-ink-soft transition hover:bg-primary-500/10 hover:text-ink"
-          >
-            <X className="size-5" />
-          </RadixDialog.Close>
-        )}
+        <DialogWindow className={className}>{children}</DialogWindow>
+        {showClose && <ModalCloseX place="outside-inside" label="Close" />}
       </RadixDialog.Content>
     </RadixDialog.Portal>
   );
