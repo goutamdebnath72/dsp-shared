@@ -15,6 +15,7 @@ import * as React from "react";
 import { Dialog as RadixDialog } from "radix-ui";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { cn } from "./cn";
+import ModalCloseX, { ModalXFrame } from "./ModalCloseX";
 import { pictureBoxStyle, type PictureBoxOptions } from "./pictureBox";
 import { seriesPosition } from "./pictureSeries";
 import { CAPTURE_NOTICE, useCaptureShield } from "./captureShield";
@@ -44,6 +45,8 @@ export interface PictureModalProps extends PictureBoxOptions {
   hint?: React.ReactNode;
   /** A series of pictures: a round left and a round right arrow beside the picture (and the keys ← →), and "2 / 5" under it. The picture, its size, title and caption are the open picture's own; the page changes them when onPrev / onNext is called. */
   series?: PictureModalSeries;
+  /** The look of the close button: "round" (the round grey button beside the title, as before) or "x" (the shared hairline cross standing outside the picture's top-right corner, ModalCloseX; my request, 2026-12-27: it is to replace "round" everywhere once checked, so "round" will go and this prop with it). */
+  closeStyle?: "round" | "x";
   /** Hide the picture when the window loses focus, on a screenshot shortcut and while printing (default true; one rule for every app). */
   shield?: boolean;
 }
@@ -53,7 +56,7 @@ export const PICTURE_MODAL_HINT = "Click the picture to close";
 /** Room kept at each side of the picture for an arrow, in rem, when there is a series (an arrow is 2.75rem wide). */
 export const SERIES_MARGIN_REM = 4;
 
-export function PictureModal({ open, onOpenChange, width, height, title, caption, children, hint = PICTURE_MODAL_HINT, maxScale, reserveRem, marginRem, series, shield = true }: PictureModalProps) {
+export function PictureModal({ open, onOpenChange, width, height, title, caption, children, hint = PICTURE_MODAL_HINT, maxScale, reserveRem, marginRem, series, shield = true, closeStyle = "round" }: PictureModalProps) {
   const covered = useCaptureShield(shield && open);
   const pos = series && series.count > 1 ? seriesPosition(series.index, series.count) : null;
   const close = () => onOpenChange(false);
@@ -81,18 +84,33 @@ export function PictureModal({ open, onOpenChange, width, height, title, caption
         >
           <div className="flex w-full max-w-[min(100%,90rem)] shrink-0 items-center justify-between gap-3">
             <RadixDialog.Title className={cn("min-w-0 text-sm font-bold leading-snug text-sky-200", !title && "sr-only")}>{title ?? "Picture"}</RadixDialog.Title>
-            <RadixDialog.Close
-              aria-label="Close the picture"
-              data-picture-modal-close
-              onClick={(e) => { e.stopPropagation(); close(); }}
-              className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full bg-white/10 text-white transition hover:bg-white/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
-            >
-              <X className="size-5" />
-            </RadixDialog.Close>
+            {closeStyle === "round" && (
+              <RadixDialog.Close
+                aria-label="Close the picture"
+                data-picture-modal-close
+                onClick={(e) => { e.stopPropagation(); close(); }}
+                className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full bg-white/10 text-white transition hover:bg-white/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              >
+                <X className="size-5" />
+              </RadixDialog.Close>
+            )}
           </div>
-          <div data-photo="picture-modal" data-picture-modal-box className="relative shrink-0 overflow-hidden rounded-lg shadow-2xl" style={pictureBoxStyle(width, height, { maxScale, reserveRem, marginRem: marginRem ?? (pos ? SERIES_MARGIN_REM : undefined) })}>
-            {covered ? <div data-picture-modal-covered className="grid h-full w-full place-items-center bg-slate-900 p-6 text-center text-base font-bold leading-snug text-white">{CAPTURE_NOTICE}</div> : children}
-          </div>
+          {(() => {
+            const boxStyle = pictureBoxStyle(width, height, { maxScale, reserveRem, marginRem: marginRem ?? (pos ? SERIES_MARGIN_REM : undefined) });
+            const cross = closeStyle === "x";
+            const box = (
+              <div data-photo="picture-modal" data-picture-modal-box className={cn("relative overflow-hidden rounded-lg shadow-2xl", cross ? "h-full w-full" : "shrink-0")} style={cross ? undefined : boxStyle}>
+                {covered ? <div data-picture-modal-covered className="grid h-full w-full place-items-center bg-slate-900 p-6 text-center text-base font-bold leading-snug text-white">{CAPTURE_NOTICE}</div> : children}
+              </div>
+            );
+            // with the cross, the box stands in a frame of its own (the cross is outside the picture, which clips); in a wide window the frame leaves room at the right for it (2.45 crosses of 2.75rem at most, with the same room at the left to keep the picture centred)
+            return cross ? (
+              <ModalXFrame className="shrink-0 lg:max-w-[calc(100vw-14.5rem)]" style={boxStyle}>
+                <ModalCloseX data-picture-modal-close="" onClick={(e) => { e.stopPropagation(); close(); }} label="Close the picture" />
+                {box}
+              </ModalXFrame>
+            ) : box;
+          })()}
           {caption && <p className="max-w-[min(100%,60rem)] shrink-0 text-center text-xs leading-snug text-slate-200">{caption}</p>}
           {(pos || hint) && (
             <p className="shrink-0 rounded-full bg-black/40 px-3 py-1 text-center text-[0.6875rem] text-white/75">
