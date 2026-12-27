@@ -1,3 +1,6 @@
+/* The glass switch (shown on odd dates by ThemeToggle.tsx, my request 2026-12-27) has its own file; it is pulled in from HERE, so each app's stylesheet still has the one line it always had and needs no change. */
+@import "./glassThemeSwitch.css";
+
 /* src/pixelThemeSwitch.css   (dsp-shared: the ONE copy of the look of the light/dark switch, ThemeToggle.tsx; import it once in each app's stylesheet, like thinScroll.css)
    Plain css, no Tailwind class and no app token needed (only var(--color-primary-500) for the keyboard focus ring, with a fallback). Every size is a multiple of ONE unit, --pxsw-u (1rem; .pxsw-sm 0.8rem), so it stays in
    proportion on every screen (the one-scale rule: no fixed px except a 1px hairline). The look follows the page's data-theme: dark = knob left, moon, blue-white glow; light = knob right, sun, amber glow. */

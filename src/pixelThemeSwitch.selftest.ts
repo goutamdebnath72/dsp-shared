@@ -1,6 +1,6 @@
 // src/pixelThemeSwitch.selftest.ts
 // Run: npx tsx src/pixelThemeSwitch.selftest.ts
-// The light/dark switch (ThemeToggle.tsx + pixelThemeSwitch.css + pixelThemeSwitch.ts): the pictures are inside their square, repeatable, free of doubles; the css keeps its own transitions while the page fades, sizes everything from one unit, uses no
+// The light/dark switch (PixelSwitchButton.tsx + pixelThemeSwitch.css + pixelThemeSwitch.ts): the pictures are inside their square, repeatable, free of doubles; the css keeps its own transitions while the page fades, sizes everything from one unit, uses no
 // fixed px, and the apps can import it.
 import { readFileSync } from "node:fs";
 import { MOON, PIXEL_GRID, SUN, SUN_CENTRE, SUN_SHIFT, scatterOf } from "./pixelThemeSwitch";
@@ -9,7 +9,9 @@ let pass = 0, fail = 0;
 const ok = (name: string, c: boolean) => { if (c) pass++; else { fail++; console.log("FAIL", name); } };
 const css = readFileSync(new URL("./pixelThemeSwitch.css", import.meta.url), "utf8");
 const code = css.replace(/\/\*[\s\S]*?\*\//g, "");
-const tsx = readFileSync(new URL("./ThemeToggle.tsx", import.meta.url), "utf8");
+const tsx = readFileSync(new URL("./PixelSwitchButton.tsx", import.meta.url)
+);
+const flip = readFileSync(new URL("./themeFlip.ts", import.meta.url), "utf8");
 const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
 
 for (const [name, list] of [["moon", MOON], ["sun", SUN]] as const) {
@@ -42,7 +44,7 @@ ok("no fixed px size (a 1px hairline is fine)", !/(?<![\w.-])(?!1px)\d+(\.\d+)?p
 ok("no rem size outside the unit", !/(?<!--pxsw-u:\s)(?<!\d)\d*\.?\d+rem/.test(code.replace(/--pxsw-u:\s*[\d.]+rem/g, "")));
 ok("it needs no app token but the focus colour, which has a fallback", !/var\(--(?!pxsw)(?!color-primary-500, )/.test(code));
 ok("the button is a switch and says on or off", tsx.includes('role="switch"') && tsx.includes("aria-checked"));
-ok("it writes the same cookie as before and can persist", tsx.includes("THEME_COOKIE") && tsx.includes("persistTo"));
+ok("it writes the same cookie as before and can persist (through the shared press logic)", tsx.includes("useThemeFlip") && tsx.includes("persistTo") && flip.includes("THEME_COOKIE") && flip.includes("persistTo"));
 ok("the apps can import the css", pkg.exports["./pixelThemeSwitch.css"] === "./src/pixelThemeSwitch.css");
 console.log(fail ? `pixelThemeSwitch: ${fail} FAILED` : `pixelThemeSwitch: all ${pass} checks passed`);
 process.exit(fail ? 1 : 0);

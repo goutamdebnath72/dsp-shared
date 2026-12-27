@@ -1,0 +1,256 @@
+/* src/glassThemeSwitch.css   (dsp-shared: the ONE copy of the look of the glass light/dark switch, GlassSwitchButton.tsx; import it once in each app's stylesheet, next to pixelThemeSwitch.css)
+   Plain css, no Tailwind class and no app token needed (only var(--color-primary-500) for the keyboard focus ring, with a fallback). Every size is a multiple of ONE unit, --lgsw-u = the height of the track (md 2.8rem; .lgsw-sm 2.2rem),
+   so it stays in proportion on every screen (the one-scale rule: no fixed px except a 1px hairline). The proportions are measured from the owner's video (my request, 2026-12-27): track 2.79 x 1 unit, lens 1.54 x 1.84 units (straight sides over 0.44 unit, then round corners 0.77 x 0.7 unit: traced from the video), the lens
+   centre 0.47 unit from the end of the track it rests over. The look follows the page's data-theme: light = lens on the left over the sun, the word "Light" on the right; dark = lens on the right over the moon, the word "Dark" on the left. */
+
+.lgsw {
+  --lgsw-u: 2.8rem;
+  --lgsw-w: calc(var(--lgsw-u) * 2.79);
+  --lgsw-travel: calc(var(--lgsw-u) * 1.85);
+  --lgsw-ease: cubic-bezier(0.35, 0.35, 0.25, 1);
+
+  position: relative;
+  flex: none;
+  display: block;
+  box-sizing: border-box;
+  width: var(--lgsw-w);
+  height: var(--lgsw-u);
+  /* the lens stands out 0.3 unit past the left end of the track, so the button keeps that much room of its own */
+  margin-left: calc(var(--lgsw-u) * 0.3);
+  padding: 0;
+  border: 0;
+  border-radius: calc(var(--lgsw-u) * 0.5);
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.lgsw-sm {
+  --lgsw-u: 2.2rem;
+}
+
+.lgsw:focus-visible {
+  outline: calc(var(--lgsw-u) * 0.07) solid var(--color-primary-500, #0ea5e9);
+  outline-offset: calc(var(--lgsw-u) * 0.12);
+}
+
+/* The page fades its colours with `html.theme-fade * { transition: colours !important }` (each app's globals.css), which would replace the slide and the blur below by a plain colour fade. Each part keeps its own transition in --lgsw-tr, and this
+   rule (more specific, also !important) puts it back while the page is fading. */
+html.theme-fade .lgsw,
+html.theme-fade .lgsw * {
+  transition: var(--lgsw-tr) !important;
+}
+
+/* ---- the track: dark, near black, with a thin bright top edge; light, a frosted grey pill with a bright lower edge and a white glow under it ---- */
+
+.lgsw-track {
+  position: absolute;
+  inset: 0;
+  display: block;
+  border-radius: inherit;
+  background: linear-gradient(180deg, #2c2e32 0%, #212125 45%, #1b1b1f 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.1),
+    inset 0 calc(var(--lgsw-u) * 0.12) calc(var(--lgsw-u) * 0.25) rgb(0 0 0 / 0.45),
+    0 calc(var(--lgsw-u) * 0.25) calc(var(--lgsw-u) * 0.55) calc(var(--lgsw-u) * -0.05) rgb(0 0 0 / 0.4);
+  --lgsw-tr: background 0.5s ease, box-shadow 0.5s ease;
+  transition: var(--lgsw-tr);
+}
+
+[data-theme='light'] .lgsw-track {
+  background: linear-gradient(180deg, #bcbbc1 0%, #a8a7ad 32%, #918f98 66%, #86838f 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.6),
+    0 calc(var(--lgsw-u) * 0.05) calc(var(--lgsw-u) * 0.08) rgb(255 255 255 / 0.4),
+    0 calc(var(--lgsw-u) * 0.12) calc(var(--lgsw-u) * 0.32) rgb(255 255 255 / 0.5),
+    0 0 calc(var(--lgsw-u) * 0.9) rgb(255 255 255 / 0.4),
+    0 calc(var(--lgsw-u) * 0.7) calc(var(--lgsw-u) * 0.8) calc(var(--lgsw-u) * -0.15) rgb(64 68 96 / 0.55);
+}
+
+/* ---- the two words: the one on the side AWAY from the lens is shown; the other leaves through a blur ---- */
+
+.lgsw-word {
+  position: absolute;
+  top: 50%;
+  translate: -50% -50%;
+  font-size: calc(var(--lgsw-u) * 0.43);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  pointer-events: none;
+  /* leaving: at once; arriving (the two rules that show a word) waits 0.08 s, so the two cross while the lens passes */
+  opacity: 0;
+  filter: blur(calc(var(--lgsw-u) * 0.1));
+  --lgsw-tr: opacity 0.26s ease 0.04s, filter 0.26s ease 0.04s;
+  transition: var(--lgsw-tr);
+}
+
+.lgsw-word-dark {
+  left: calc(var(--lgsw-u) * 0.88);
+  color: #77777c;
+  opacity: 1;
+  filter: blur(0);
+  --lgsw-tr: opacity 0.28s ease 0.08s, filter 0.28s ease 0.08s;
+}
+
+.lgsw-word-light {
+  left: calc(var(--lgsw-u) * 1.94);
+  color: rgb(255 255 255 / 0.86);
+}
+
+[data-theme='light'] .lgsw-word-dark {
+  opacity: 0;
+  filter: blur(calc(var(--lgsw-u) * 0.1));
+  --lgsw-tr: opacity 0.26s ease 0.04s, filter 0.26s ease 0.04s;
+}
+
+[data-theme='light'] .lgsw-word-light {
+  opacity: 1;
+  filter: blur(0);
+  --lgsw-tr: opacity 0.28s ease 0.08s, filter 0.28s ease 0.08s;
+}
+
+/* ---- the lens: rests over the right end in the dark, over the left end in the light; slides across with a small overshoot ---- */
+
+.lgsw-lens {
+  position: absolute;
+  left: calc(var(--lgsw-u) * -0.3);
+  top: calc(var(--lgsw-u) * -0.42);
+  display: grid;
+  place-items: center;
+  width: calc(var(--lgsw-u) * 1.54);
+  height: calc(var(--lgsw-u) * 1.84);
+  transform: translateX(var(--lgsw-travel));
+  --lgsw-tr: transform 0.34s var(--lgsw-ease) 0.03s, scale 0.2s ease, translate 0.2s ease;
+  transition: var(--lgsw-tr);
+}
+
+[data-theme='light'] .lgsw-lens {
+  transform: translateX(0);
+}
+
+.lgsw:hover .lgsw-lens {
+  translate: 0 calc(var(--lgsw-u) * -0.03);
+}
+
+.lgsw:active .lgsw-lens {
+  scale: 0.97;
+}
+
+/* the glass: a clear tinted body with a thin bright rim; the squash plays on it when the theme changes. Where the browser can (see .lgsw-bends) it also bends what lies under it. */
+.lgsw-glass {
+  position: absolute;
+  inset: 0;
+  display: block;
+  border-radius: calc(var(--lgsw-u) * 0.77) / calc(var(--lgsw-u) * 0.7);
+  border: 1px solid rgb(255 255 255 / 0.2);
+  background: rgb(255 255 255 / 0.055);
+  box-shadow: inset 0 0 calc(var(--lgsw-u) * 0.12) rgb(255 255 255 / 0.05);
+  --lgsw-tr: background 0.5s ease, border-color 0.5s ease, box-shadow 0.5s ease;
+  transition: var(--lgsw-tr);
+}
+
+/* set on the button by the component after the page has opened, in Chromium only (an SVG filter as a backdrop filter) */
+.lgsw-bends .lgsw-glass {
+  backdrop-filter: var(--lgsw-bend);
+}
+
+.lgsw-defs {
+  position: absolute;
+  pointer-events: none;
+}
+
+[data-theme='light'] .lgsw-glass {
+  border-color: rgb(255 255 255 / 0.42);
+  background:
+    radial-gradient(ellipse 70% 38% at 50% 92%, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0) 100%),
+    linear-gradient(180deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.02) 50%, rgb(255 255 255 / 0.05));
+  box-shadow:
+    inset 0 0 calc(var(--lgsw-u) * 0.2) rgb(255 255 255 / 0.18),
+    0 calc(var(--lgsw-u) * 0.85) calc(var(--lgsw-u) * 0.9) calc(var(--lgsw-u) * -0.1) rgb(60 64 92 / 0.45);
+}
+
+/* On a change (timing read from the video: all over in about 0.4 s) the glass narrows to about two thirds, stays narrow through the slide, then widens a little too far and settles. Two copies of one animation, used in turn, so that each change starts it again. */
+@keyframes lgsw-squash-a {
+  0% { scale: 1 1; }
+  8% { scale: 1.04 0.99; }
+  25% { scale: 0.64 1.03; }
+  48% { scale: 0.66 1.02; }
+  68% { scale: 1.06 0.995; }
+  100% { scale: 1 1; }
+}
+
+@keyframes lgsw-squash-b {
+  0% { scale: 1 1; }
+  8% { scale: 1.04 0.99; }
+  25% { scale: 0.64 1.03; }
+  48% { scale: 0.66 1.02; }
+  68% { scale: 1.06 0.995; }
+  100% { scale: 1 1; }
+}
+
+.lgsw-go-a .lgsw-glass {
+  animation: lgsw-squash-a 0.42s ease-in-out both;
+}
+
+.lgsw-go-b .lgsw-glass {
+  animation: lgsw-squash-b 0.42s ease-in-out both;
+}
+
+/* ---- the picture in the lens: the sun (a round core and eight rays) or the moon (the same core, grown, with a round bite out of its upper right) ---- */
+
+.lgsw-icon {
+  position: relative;
+  display: block;
+  width: calc(var(--lgsw-u) * 0.794);
+  height: calc(var(--lgsw-u) * 0.794);
+  overflow: visible;
+  pointer-events: none;
+  fill: #fff;
+  filter: drop-shadow(0 0 calc(var(--lgsw-u) * 0.1) rgb(255 255 255 / 0.95)) drop-shadow(0 0 calc(var(--lgsw-u) * 0.3) rgb(255 255 255 / 0.55));
+  --lgsw-tr: filter 0.3s ease 0.1s;
+  transition: var(--lgsw-tr);
+}
+
+[data-theme='light'] .lgsw-icon {
+  filter: drop-shadow(0 0 calc(var(--lgsw-u) * 0.05) rgb(255 255 255 / 0.5));
+}
+
+.lgsw-core,
+.lgsw-bite,
+.lgsw-rays {
+  transform-box: fill-box;
+  transform-origin: center;
+  --lgsw-tr: scale 0.3s ease 0.1s, translate 0.3s ease 0.1s, opacity 0.2s ease 0.1s;
+  transition: var(--lgsw-tr);
+}
+
+.lgsw-rays line {
+  stroke: #fff;
+  stroke-width: 5.5;
+  stroke-linecap: round;
+}
+
+/* moon (default, dark): the core at full size, the bite close in on the upper right, the rays gone */
+.lgsw-core { scale: 1; }
+.lgsw-bite { translate: 20.3% -20.3%; }
+.lgsw-rays { scale: 0.55; opacity: 0; }
+
+/* sun (light): the core at a little more than half size, the bite far away, the rays out */
+[data-theme='light'] .lgsw-core { scale: 0.604; }
+[data-theme='light'] .lgsw-bite { translate: 127% -127%; }
+[data-theme='light'] .lgsw-rays { scale: 1; opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .lgsw-lens,
+  .lgsw-core,
+  .lgsw-bite,
+  .lgsw-rays {
+    --lgsw-tr: opacity 0.2s ease;
+  }
+  .lgsw-go-a .lgsw-glass,
+  .lgsw-go-b .lgsw-glass {
+    animation: none;
+  }
+}
