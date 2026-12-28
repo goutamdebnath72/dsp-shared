@@ -111,8 +111,11 @@ export default function SlideTrack({ as: Tag = "div", className, pillClassName, 
     watch?.observe(box);
     box.querySelectorAll("[data-slide-item]").forEach((el) => watch?.observe(el));
     window.addEventListener("resize", again);
+    // my request, 2026-12-28 (the chosen month tile of the payslips had its top border cut): an item that lifts on hover (a translate or transform) is still lifted when it is clicked, so the pill measured it 2px too high and stood partly outside the clip box. The size observers do not see a transform, so when an item's translate or transform has finished moving, the pill is measured again (and glides the last 2px)
+    const settled = (e: TransitionEvent) => { if (e.propertyName === "translate" || e.propertyName === "transform") place(true); };
+    box.addEventListener("transitionend", settled);
     document.fonts?.ready.then(again).catch(() => undefined);
-    return () => { watch?.disconnect(); window.removeEventListener("resize", again); };
+    return () => { watch?.disconnect(); window.removeEventListener("resize", again); box.removeEventListener("transitionend", settled); };
   }, [place, children]);
 
   return (
