@@ -40,13 +40,16 @@ export default function SlideTrack({ as: Tag = "div", className, pillClassName, 
   const track = React.useRef<HTMLElement>(null);
   const pill = React.useRef<HTMLSpanElement>(null);
   const last = React.useRef<{ item: Element | null; centre: number; middle: number; key: string }>({ item: null, centre: 0, middle: 0, key: "" });
+  // my request, 2026-12-28: a row that starts with NOTHING chosen (the Raise form's two Yes/No questions) must show the slow-motion stretch for its first answer too: `hadNone` remembers that the row stood without a chosen item, `clickedAt` that a person has just pressed something in it
+  const hadNone = React.useRef(false);
+  const clickedAt = React.useRef(-Infinity);
 
   const place = React.useCallback((slide: boolean) => {
     const box = track.current;
     const bar = pill.current;
     if (!box || !bar) return;
     const item = box.querySelector(SLIDE_SELECTOR);
-    if (!item) { box.removeAttribute("data-ready"); last.current = { item: null, centre: 0, middle: 0, key: "" }; return; }
+    if (!item) { box.removeAttribute("data-ready"); hadNone.current = true; last.current = { item: null, centre: 0, middle: 0, key: "" }; return; }
     const rem = rootRem();
     const b = box.getBoundingClientRect();
     const rect = item.getBoundingClientRect();
@@ -75,6 +78,22 @@ export default function SlideTrack({ as: Tag = "div", className, pillClassName, 
     // the pill takes the corners of the chosen item (a row of tabs with only its top corners rounded gets a pill with only its top corners rounded), so no row has to say its radius twice
     bar.style.borderRadius = getComputedStyle(item).borderRadius;
     const moved = last.current.item !== null && last.current.item !== item;
+    // the FIRST answer of a row that had none: the pill starts as a thin line at the middle of the chosen item and stretches out to its full size with the same slow spring (both edges follow the curves of a slide to the right)
+    const emerge = last.current.item === null && hadNone.current && !box.hasAttribute("data-ready") && performance.now() - clickedAt.current < 1500;
+    hadNone.current = false;
+    if (emerge) {
+      const setv = (k: string, v: number) => bar.style.setProperty(k, `${v.toFixed(4)}rem`);
+      box.setAttribute("data-snap", ""); box.setAttribute("data-axis", "x"); box.setAttribute("data-dir", "right");
+      box.style.removeProperty("--dsl-lead"); box.style.removeProperty("--dsl-trail");
+      setv("--dsl-l", centre); setv("--dsl-r", widthPx / rem - centre); setv("--dsl-t", top); setv("--dsl-b", bottom);
+      const ownClass = [pillClassName, (item as HTMLElement).dataset.slidePill].filter(Boolean).join(" ");
+      bar.className = ownClass ? `dsl-pill ${ownClass}` : "dsl-pill dsl-plain";
+      box.setAttribute("data-ready", "");
+      last.current = { item, centre, middle, key };
+      void bar.offsetWidth; // the thin line is drawn before it is let go
+      requestAnimationFrame(() => requestAnimationFrame(() => { box.removeAttribute("data-snap"); setv("--dsl-l", left); setv("--dsl-r", right); }));
+      return;
+    }
     if (!slide || !box.hasAttribute("data-ready")) box.setAttribute("data-snap", "");
     else box.removeAttribute("data-snap");
     if (moved) {
@@ -115,8 +134,11 @@ export default function SlideTrack({ as: Tag = "div", className, pillClassName, 
     watch?.observe(box);
     box.querySelectorAll("[data-slide-item]").forEach((el) => watch?.observe(el));
     window.addEventListener("resize", again);
+    const pressed = () => { clickedAt.current = performance.now(); };
+    box.addEventListener("click", pressed, true);
+    box.addEventListener("keydown", pressed, true);
     document.fonts?.ready.then(again).catch(() => undefined);
-    return () => { watch?.disconnect(); window.removeEventListener("resize", again); };
+    return () => { watch?.disconnect(); window.removeEventListener("resize", again); box.removeEventListener("click", pressed, true); box.removeEventListener("keydown", pressed, true); };
   }, [place, children]);
 
   return (
