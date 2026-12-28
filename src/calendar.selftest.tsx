@@ -110,6 +110,7 @@ const pkg = JSON.parse(read("../package.json")) as { version: string; exports: R
 ok("the package gives the apps the calendar, its window, its date maths and its style", ["./DateCalendar", "./CalendarPopover", "./calendarDates", "./dateCalendarCss", "./DateField"].every((k) => pkg.exports[k]) && pkg.exports["./CalendarPopover"].default === "./src/CalendarPopover.tsx");
 ok("the shared version number was raised for this change (the build caches a package by its version)", pkg.version !== "1.0.5");
 ok("a key never stands after a spread in the calendar (React then complains about missing keys in the browser)", !/\{\.\.\.[a-zA-Z]+\}\s+key=/.test(readFileSync(new URL("./DateCalendar.tsx", import.meta.url), "utf8")));
+ok("the lower part is dimmed and hidden from screen readers when the app passes neither events nor onAdd, and the + is switched off without onAdd", (() => { const h = renderToStaticMarkup(<DateCalendar value="2026-12-18" today="2026-12-18" />); const h2 = renderToStaticMarkup(<DateCalendar value="2026-12-18" today="2026-12-18" onAdd={() => {}} />); return /dcal-foot" data-idle="" aria-hidden="true"/.test(h) && /data-off=""/.test(h) && !/data-idle=""/.test(h2) && !/data-off=""/.test(h2); })());
 ok("the master font files are kept here, with their licence", ["geist-calendar.woff2", "geist-mono-calendar.woff2", "OFL.txt"].every((f) => { try { return readFileSync(new URL(`./fonts/geist/${f}`, import.meta.url)).length > 1000; } catch { return false; } }));
 
 console.log(`calendar selftest: ${pass} passed, ${fail} failed`);

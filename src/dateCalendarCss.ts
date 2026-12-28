@@ -91,11 +91,11 @@ box-shadow:${u(-8)} ${u(-14)} ${u(24)} var(--dc-glow-near),${u(-18)} ${u(-26)} $
 .dcal-row{display:grid;grid-template-columns:repeat(7,1fr);height:${u(GEO.trough.row)};transition:opacity .22s ease .3s}
 .dcal[data-view='week'] .dcal-row:not([data-here]){opacity:0;pointer-events:none}
 .dcal-day{position:relative;display:block;height:100%;text-align:center;font-size:${u(19.6)};font-weight:420;color:var(--dc-ink);font-variant-numeric:lining-nums}
-.dcal-day>span{position:absolute;left:0;right:0;top:${u(8)};line-height:${u(24)}}
+.dcal-day>span{position:absolute;left:0;right:0;top:${u(GEO.pill.lift + GEO.pill.height / 2 - 12.25)};line-height:${u(24)}}
 .dcal-day[data-out]{color:var(--dc-ghost)}
 .dcal-day[data-today]>span{font-weight:700}
 .dcal-day:disabled{opacity:.35}
-.dcal-dots{position:absolute;left:0;right:0;top:${u(36)};display:flex;justify-content:center;gap:${u(4)}}
+.dcal-dots{position:absolute;left:0;right:0;top:${u(40)};display:flex;justify-content:center;gap:${u(4)}}
 .dcal-dots i{display:block;width:${u(3.4)};height:${u(3.4)};opacity:.85;border-radius:50%;background:var(--dc-accent)}
 .dcal-pill{position:absolute;left:0;top:0;width:${u(GEO.pill.width)};height:${u(GEO.pill.height)};border-radius:${u(17)};pointer-events:none;transition:transform .26s cubic-bezier(.1,.9,.9,.9),opacity .2s}
 .dcal-pill[data-none]{opacity:0}
@@ -128,6 +128,9 @@ box-shadow:${u(-8)} ${u(-14)} ${u(24)} var(--dc-glow-near),${u(-18)} ${u(-26)} $
 .dcal-event-note{flex:none;margin-left:${u(9)};font-size:${u(13)};color:var(--dc-faint);white-space:nowrap}
 .dcal-event-none{margin-left:${u(19)};font-size:${u(15)};color:var(--dc-soft)}
 .dcal-add{display:grid;place-items:center;width:${u(62)};height:${u(62)};border-radius:50%;color:var(--dc-accent);transition:box-shadow .2s}
+.dcal-foot[data-idle]{opacity:.5}
+.dcal-add[data-off]{opacity:.6;pointer-events:none}
+.dcal-foot[data-idle] .dcal-add{opacity:1}
 .dcal-add:active{box-shadow:inset ${u(3)} ${u(3)} ${u(8)} var(--dc-in-dark),inset ${u(-3)} ${u(-3)} ${u(8)} var(--dc-in-glow)}
 .dcal-add svg{width:${u(20)};height:${u(20)}}
 

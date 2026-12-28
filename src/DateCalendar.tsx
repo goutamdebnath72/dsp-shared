@@ -8,7 +8,7 @@
 // How it behaves, as in the video: pressing a day slides the pill to it (the number under the pill turns accent-coloured only where the pill covers it), the big day and its names fade out and the new ones fade in, the line of the day swaps. Week | Month opens the strip into the whole month: the box grows, the other weeks fade in.
 // What the video did not have and a date box needs: a day outside the earliest/latest day the box allows is faded and cannot be pressed; the two small round arrows beside the switch go to the previous/next week (or month); the round button at the top right (the sliders) goes to today and picks it;
 // the arrow keys move between days (left/right a day, up/down a week, Page up/down a month, Home/End the ends of the week), Enter or Space picks. Today's number is bolder.
-// The "+" (and the line of the day) are in the picture as they are in the video; the "+" tells the app through onAdd and otherwise does nothing; the line shows the first of the events the app passes in (none: "Nothing planned"); one dot per event under a day, at most three.
+// The "+" (and the line of the day) are in the picture as they are in the video; the "+" tells the app through onAdd and otherwise stays pressed-off (disabled, dimmed); when an app passes neither events nor onAdd the whole lower part stays in the picture but dimmed and hidden from screen readers (my request, 2026-12-28); the line shows the first of the events the app passes in (none: "Nothing planned"); one dot per event under a day, at most three.
 //
 // Props: value (yyyy-MM-dd or ""), onPick(day), min, max, events, onAdd(day), defaultView, today (for tests), label, className.
 
@@ -53,6 +53,10 @@ export function dayAfterKey(day: Ymd, key: string): Ymd | null {
     default: return null;
   }
 }
+
+/** How far each day number is moved sideways (u) so that the INK of the number, not its text box, sits in the middle of its pill: measured on the drawn numbers 1 to 31 (the digit 1 has more room on its left). */
+const INK_NUDGE = [0.62, 0.12, 0, 0.12, 0.12, -0.12, 0.25, -0.12, 0.12, 0.12, 0.62, 0.38, 0.12, 0.12, 0.12, 0, -0.38, -0.12, 0.25, -0.12, 0.37, -0.12, 0, -0.12, 0, -0.12, -0.62, -0.25, -0.25, 0.12, 0.62];
+const nudge = (day: Ymd): React.CSSProperties => ({ transform: `translateX(calc(var(--dc-u) * ${INK_NUDGE[Number(day.slice(8, 10)) - 1] ?? 0}))` });
 
 /** The pill's place: in the row's own box, the column's left edge plus what centres it, and the row's top plus the lift (u). */
 export const pillOffset = (col: number, row: number): { x: number; y: number } => ({ x: col * GEO.cell + (GEO.cell - GEO.pill.width) / 2, y: row * GEO.trough.row + GEO.pill.lift });
@@ -175,10 +179,10 @@ export default function DateCalendar({ value = "", onPick, min, max, events, onA
         const common = { className: "dcal-day", ...(out ? { "data-out": "" } : {}), ...(day === now ? { "data-today": "" } : {}) } as const;
         const n = dotsOf(day);
         const dots = n > 0 && <b className="dcal-dots" aria-hidden="true">{Array.from({ length: n }, (_, i) => <i key={i} />)}</b>;
-        if (ink) return <div key={day} {...common} aria-hidden="true"><span>{dayOfMonth(day)}</span>{dots}</div>;
+        if (ink) return <div key={day} {...common} aria-hidden="true"><span style={nudge(day)}>{dayOfMonth(day)}</span>{dots}</div>;
         return (
           <button type="button" key={day} {...common} data-day={day} tabIndex={day === cursor ? 0 : -1} disabled={!inRange(day, min, max)} onClick={() => pick(day)} aria-label={spokenDay(day) + (n ? `, ${events?.[day]?.length} ${events?.[day]?.length === 1 ? "event" : "events"}` : "")} aria-pressed={day === sel}>
-            <span>{dayOfMonth(day)}</span>
+            <span style={nudge(day)}>{dayOfMonth(day)}</span>
             {dots}
           </button>
         );
@@ -236,12 +240,12 @@ export default function DateCalendar({ value = "", onPick, min, max, events, onA
           </div>
         </div>
 
-        <div className="dcal-foot">
+        <div className="dcal-foot" {...(!onAdd && !events ? { "data-idle": "", "aria-hidden": true } : {})}>
           <div className="dcal-event dcal-sunk">
             {head.prev && eventLayer(head.prev, "leave", head.changes - 1)}
             {eventLayer(head.cur, head.changes ? "enter" : "still", head.changes)}
           </div>
-          <button type="button" className="dcal-add dcal-raise" onClick={() => onAdd?.(sel)} aria-label="Add"><Plus /></button>
+          <button type="button" className="dcal-add dcal-raise" onClick={() => onAdd?.(sel)} aria-label="Add" {...(onAdd ? {} : { disabled: true, tabIndex: -1, "data-off": "" })}><Plus /></button>
         </div>
       </div>
     </div>
