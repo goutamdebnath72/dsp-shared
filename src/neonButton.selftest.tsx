@@ -21,6 +21,8 @@ ok("a disabled or refused button gets no glow", /:hover:not\(:disabled\):not\(\[
 ok("the style is outside any layer (so it beats the size utilities of the button)", !/@layer/.test(NEON_CSS));
 ok("Button variant neon carries the class and brings the style once", draw().includes(`class="`) && new RegExp(`\\b${NEON_CLASS}\\b`).test(draw()) && draw().includes("--dsn-color") && !draw({ variant: "primary" }).includes("--dsn-color"));
 ok("NeonStyle alone draws the same style for a link", renderToStaticMarkup(createElement(NeonStyle)).includes(".dsn:hover"));
-ok("a reduced-motion setting shortens the transition", /prefers-reduced-motion:reduce\)\{\.dsn\{transition-duration:\.01s\}/.test(NEON_CSS));
+ok("a reduced-motion setting shortens the transition", /prefers-reduced-motion:reduce\)\{\[data-theme='dark'\] \.dsn\{transition-duration:\.01s\}/.test(NEON_CSS));
+ok("the neon is ONLY for a dark page: every rule is scoped to the dark theme (no .dsn rule stands alone)", NEON_CSS.split("\n").filter((l) => /\.dsn/.test(l)).every((l) => /^(\[data-theme='dark'\] \.dsn|@media[^{]*\{\[data-theme='dark'\] \.dsn)/.test(l)));
+ok("Button variant neon keeps the primary look for a light page", draw().includes("from-primary-500") && draw().includes("text-white") && new RegExp(`\\b${NEON_CLASS}\\b`).test(draw()));
 console.log(`neon button: ${pass} passed, ${fail} failed`);
 if (fail) process.exit(1);

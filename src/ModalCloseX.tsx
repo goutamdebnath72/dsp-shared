@@ -70,10 +70,12 @@ const PLACE: Record<ModalCrossPlace, string> = {
 export interface ModalCrossProps extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "children"> {
   label?: string;
   place?: ModalCrossPlace;
+  /** For a window that stands on the page itself (no dark layer): the cross is white drawn in "difference" mode, so it turns white over a dark part of the page behind it and black over a light part (my request, 2026-12-28). */
+  adaptive?: boolean;
 }
 
 /** THE CROSS ITSELF, a plain button (any modal can use it with its own onClick). Its place is measured from the nearest positioned ancestor, the modal's frame. */
-export const ModalCross = React.forwardRef<HTMLButtonElement, ModalCrossProps>(function ModalCross({ label = "Close", place = "outside", className, style, type = "button", ...rest }, ref) {
+export const ModalCross = React.forwardRef<HTMLButtonElement, ModalCrossProps>(function ModalCross({ label = "Close", place = "outside", adaptive = false, className, style, type = "button", ...rest }, ref) {
   return (
     <button
       ref={ref}
@@ -85,6 +87,7 @@ export const ModalCross = React.forwardRef<HTMLButtonElement, ModalCrossProps>(f
       className={cn(
         "absolute z-10 block size-[var(--mx)] cursor-pointer p-0 opacity-90 transition-opacity hover:opacity-100",
         PLACE[place],
+        adaptive && "!text-white opacity-100 mix-blend-difference",
         // a hit area wider than the hairlines, without changing the look
         "before:absolute before:-inset-3 before:content-['']",
         "focus:outline-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-current",

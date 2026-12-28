@@ -30,5 +30,6 @@ ok("white on the dark layer, with no background of its own", html.includes("text
 ok("no fixed px size anywhere but the 1px hairline", !/(^|[^\d.])(?!1px)\d+(\.\d+)?px/.test(src.replace(/\/\/.*$/gm, "").replace(/\/\*[\s\S]*?\*\//g, "").replace(/max\(1px/g, "max(")), "");
 
 ok("the frame style and the room a wide window leaves are written once for windows that are not Radix dialogs", MODAL_X_FRAME_STYLE.containerType === "inline-size" && MODAL_X_ROOM === "calc(100vw - 14.5rem)");
+ok("an adaptive cross (a window on the page itself) is white in difference mode: white over a dark part of the page, black over a light part", (() => { const a = renderToStaticMarkup(createElement(ModalCross, { adaptive: true })); const n = renderToStaticMarkup(createElement(ModalCross, {})); return a.includes("mix-blend-difference") && a.includes("!text-white") && !n.includes("mix-blend-difference"); })());
 console.log(`ModalCloseX selftest: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

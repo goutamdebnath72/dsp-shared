@@ -50,14 +50,19 @@ export default function SlideTrack({ as: Tag = "div", className, pillClassName, 
     const b = box.getBoundingClientRect();
     const r = item.getBoundingClientRect();
     if (!r.width) return; // hidden for now (a closed panel): measured again when it shows
+    // the clip box (and so the pill's right and bottom edges) is as big as what the row really scrolls: a row that does not scroll but has something hanging out of it (a drop-down list opened under a tab, an absolute badge) is measured by its own size, or the pill would stretch down to that overhang
+    const cs = getComputedStyle(box);
+    const scrolls = (v: string) => v === "auto" || v === "scroll" || v === "hidden" || v === "clip";
+    const widthPx = scrolls(cs.overflowX) ? Math.max(box.clientWidth, box.scrollWidth) : box.clientWidth;
+    const heightPx = scrolls(cs.overflowY) ? Math.max(box.clientHeight, box.scrollHeight) : box.clientHeight;
     const left = (r.left - b.left - box.clientLeft + box.scrollLeft) / rem;
     const top = (r.top - b.top - box.clientTop + box.scrollTop) / rem;
-    const right = (box.clientWidth - (r.right - b.left - box.clientLeft + box.scrollLeft)) / rem;
-    const bottom = (box.clientHeight - (r.bottom - b.top - box.clientTop + box.scrollTop)) / rem;
+    const right = (widthPx - (r.right - b.left - box.clientLeft + box.scrollLeft)) / rem;
+    const bottom = (heightPx - (r.bottom - b.top - box.clientTop + box.scrollTop)) / rem;
     const centre = left + (r.width / rem) / 2;
     const middle = top + (r.height / rem) / 2;
     // the pill flies a little past the target and must not leave the row (it would hang over the border at the first and the last item): the clip box is as big as the row's whole content, also when the row scrolls
-    const cw = `${(box.scrollWidth / rem).toFixed(3)}rem`, ch = `${(box.scrollHeight / rem).toFixed(3)}rem`;
+    const cw = `${(widthPx / rem).toFixed(3)}rem`, ch = `${(heightPx / rem).toFixed(3)}rem`;
     if (box.style.getPropertyValue("--dsl-cw") !== cw) box.style.setProperty("--dsl-cw", cw);
     if (box.style.getPropertyValue("--dsl-ch") !== ch) box.style.setProperty("--dsl-ch", ch);
     // nothing changed since the last time (the observers call once when they start looking): leave the pill alone, a slide in flight must not be cut

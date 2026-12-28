@@ -44,8 +44,8 @@ const variantClasses: Record<NonNullable<ButtonProps["variant"]>, string> = {
     "border border-red-500/35 bg-red-500/10 text-red-700 hover:bg-red-500/20 dark:text-red-300",
   success:
     "bg-gradient-to-br from-emerald-500 to-emerald-700 text-white shadow-[0_0.6rem_1.5rem_-0.5rem_rgb(16_185_129/0.6)] ring-1 ring-white/20 enabled:hover:-translate-y-0.5",
-  // the neon hover button of my video (src/neonCss.ts): the look is all in that style, so only its class is named here
-  neon: NEON_CLASS,
+  // the neon hover button of my video (src/neonCss.ts): on a DARK page the neon style takes over the look; on a light page it does nothing, so this stays the primary look
+  neon: "bg-gradient-to-br from-primary-500 via-primary-600 to-primary-800 text-white shadow-[0_0.75rem_1.75rem_-0.65rem_rgb(2_132_199/0.75)] ring-1 ring-white/20 enabled:hover:-translate-y-0.5 enabled:hover:shadow-[0_1rem_2rem_-0.6rem_rgb(2_132_199/0.85)] " + NEON_CLASS,
 };
 
 const sizeClasses: Record<NonNullable<ButtonProps["size"]>, string> = {
