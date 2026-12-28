@@ -1,0 +1,46 @@
+// src/slideTrack.selftest.tsx
+// Run: npx tsx src/slideTrack.selftest.tsx
+//
+// Guards the slow-mo continuity row (SlideTrack.tsx): the motion measured from the video, the style that uses it, the row's markup, and that nothing in it is a pixel size.
+import { readFileSync } from "node:fs";
+import { renderToStaticMarkup } from "react-dom/server";
+import SlideTrack, { SLIDE_SELECTOR } from "./SlideTrack";
+import { SLIDE_LEAD, SLIDE_TRAIL, SLIDE_FRAMES, SLIDE_VIDEO_SECONDS, SLIDE_PACE, linearEasing } from "./slidePillCurves";
+import { SLIDE_CSS } from "./slidePillCss";
+
+let passed = 0, failed = 0;
+const ok = (name: string, cond: boolean) => { if (cond) passed++; else { failed++; console.log("FAIL:", name); } };
+const read = (f: string) => readFileSync(new URL(f, import.meta.url), "utf8");
+const peak = (a: readonly number[]) => Math.max(...a);
+const at = (a: readonly number[], first: (v: number) => boolean) => a.findIndex(first);
+
+ok("the motion is 60 video frames (2 s at 30 a second), one value per frame, both edges", SLIDE_FRAMES === 60 && SLIDE_LEAD.length === 61 && SLIDE_TRAIL.length === 61 && SLIDE_VIDEO_SECONDS === 2);
+ok("both edges start at 0 and end exactly at 1 (the pill ends on the item)", SLIDE_LEAD[0] === 0 && SLIDE_TRAIL[0] === 0 && SLIDE_LEAD[60] === 1 && SLIDE_TRAIL[60] === 1);
+ok("the edge in front flies about 20% past the target and the edge behind about 15% (as measured)", peak(SLIDE_LEAD) > 1.17 && peak(SLIDE_LEAD) < 1.23 && peak(SLIDE_TRAIL) > 1.12 && peak(SLIDE_TRAIL) < 1.18);
+ok("the edge in front starts first: it is 30% of the way before the edge behind has left by 5%, and it reaches the target (1) first", at(SLIDE_LEAD, (v) => v > 0.3) < at(SLIDE_TRAIL, (v) => v > 0.05) + 1 && at(SLIDE_LEAD, (v) => v >= 1) < at(SLIDE_TRAIL, (v) => v >= 1));
+ok("the edge behind first pulls back a hair (below 0), the way a spring winds up", Math.min(...SLIDE_TRAIL) < -0.005);
+ok("after the flight both edges come back past the target and creep in: they are under 1 between frames 36 and 48", SLIDE_LEAD.slice(38, 48).every((v) => v < 1) && SLIDE_TRAIL.slice(35, 50).every((v) => v < 1));
+ok("the speed: the video's slow motion is 2 s; the pace 0.42 makes the move 0.84 s", SLIDE_PACE === 0.42 && /--dsl-pace:0\.42/.test(SLIDE_CSS) && /--dsl-dur:calc\(2s \* var\(--dsl-pace\)\)/.test(SLIDE_CSS));
+ok("the easings are written as CSS linear() with a value for each frame", linearEasing([0, 1]) === "linear(0,1)" && SLIDE_CSS.includes(linearEasing(SLIDE_LEAD)) && SLIDE_CSS.includes(linearEasing(SLIDE_TRAIL)));
+ok("a browser without linear() gets a spring-like cubic-bezier instead", /--dsl-lead:cubic-bezier\(/.test(SLIDE_CSS) && /@supports \(transition-timing-function:linear\(0,1\)\)/.test(SLIDE_CSS));
+ok("going right the right edge uses the edge-in-front curve and the left the edge-behind one; going left it is the other way round", /\.dsl-track\[data-ready\] \.dsl-pill\{[^}]*left var\(--dsl-dur\) var\(--dsl-trail\),right var\(--dsl-dur\) var\(--dsl-lead\)/.test(SLIDE_CSS) && /\[data-dir='left'\] \.dsl-pill\{transition:left var\(--dsl-dur\) var\(--dsl-lead\),right var\(--dsl-dur\) var\(--dsl-trail\)/.test(SLIDE_CSS));
+ok("a resize or the first drawing puts the pill in place without a slide (data-snap switches the transition off)", /\[data-snap\] \.dsl-pill\{transition:none!important\}/.test(SLIDE_CSS));
+ok("motion is switched off for a person who asked for less of it", /prefers-reduced-motion:reduce\)\{\.dsl-track \.dsl-pill/.test(SLIDE_CSS));
+ok("the items stand in front of the pill and their text changes colour while the pill arrives", /\.dsl-track \[data-slide-item\]\{position:relative;z-index:1;transition-property:color/.test(SLIDE_CSS));
+ok("no size in the style or the component is a pixel size", !/\d\s*px\b/.test(SLIDE_CSS) && !/\d\s*px\b/.test(read("./SlideTrack.tsx").replace(/\/\/.*$/gm, "")) && !/\d\s*px\b/.test(read("./slidePillCss.ts").replace(/\/\/.*$/gm, "")));
+
+const html = renderToStaticMarkup(
+  <SlideTrack className="row" pillClassName="bg-x" role="radiogroup" aria-label="View">
+    <button type="button" data-slide-item role="radio" aria-checked="true">A</button>
+    <button type="button" data-slide-item role="radio" aria-checked="false">B</button>
+  </SlideTrack>,
+);
+ok("the style is hoisted once, the row is a div with the pill (hidden from the screen reader) first, then the app's own buttons untouched", /data-href="dsp-slide-track"/.test(html) && /<div class="dsl-track row" role="radiogroup" aria-label="View"><span class="dsl-pill" aria-hidden="true"><\/span><button type="button" data-slide-item="true" role="radio" aria-checked="true">A<\/button>/.test(html));
+ok("the chosen item is found by the marks the apps already use", ["aria-checked", "aria-selected", "aria-pressed", "aria-current", "data-active"].every((m) => SLIDE_SELECTOR.includes(m)));
+const nav = renderToStaticMarkup(<SlideTrack as="nav"><a data-slide-item aria-current="page" href="/">x</a></SlideTrack>);
+ok("it can be a nav", /<nav class="dsl-track">/.test(nav));
+const pkg = JSON.parse(read("../package.json")) as { exports: Record<string, { default: string }> };
+ok("the package gives the apps the row, its curves and its style", ["./SlideTrack", "./slidePillCurves", "./slidePillCss"].every((k) => pkg.exports[k]));
+
+console.log(`slideTrack selftest: ${passed} passed, ${failed} failed`);
+if (failed) process.exit(1);

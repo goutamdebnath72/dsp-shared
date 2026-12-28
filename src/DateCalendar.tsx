@@ -82,8 +82,10 @@ const Plus = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
 );
 
-/** The first year of a page of twelve years: never before year 1, and the page always ends by year 9999. */
-const clampYearFrom = (y: number) => Math.min(9988, Math.max(1, y));
+/** The years the list shows when the box has no limit: a person's date of birth and a date a few decades on. A limit of the box narrows it; the year of the box is always inside. */
+const YEARS_FROM = 1900;
+const YEARS_TO = 2100;
+const reducedMotion = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 export default function DateCalendar({ value = "", onPick, min, max, events, onAdd, defaultView = "week", today, label = "Calendar", className }: DateCalendarProps) {
   const now = today && isYmd(today) ? today : todayYmd();
@@ -94,7 +96,8 @@ export default function DateCalendar({ value = "", onPick, min, max, events, onA
   const [slow, setSlow] = React.useState(false);
   // what the strip under the big day shows: the days, the twelve months of a year, or a page of twelve years
   const [pane, setPane] = React.useState<"days" | "months" | "years">("days");
-  const [yearFrom, setYearFrom] = React.useState(() => Number(first.slice(0, 4)) - 4);
+  const yearsBox = React.useRef<HTMLDivElement>(null);
+  const settling = React.useRef(false); // true from the moment the years open until the person scrolls them: the year of the box stays in the second row while the strip grows
   const months = pane === "months";
   const years = pane === "years";
   const wantFocus = React.useRef(false);
@@ -150,7 +153,7 @@ export default function DateCalendar({ value = "", onPick, min, max, events, onA
     onPick(day);
   };
   const go = (day: Ymd) => { setSlow(false); setCursor(clampDay(day, min, max)); };
-  const step = (dir: -1 | 1) => years ? setYearFrom((f) => clampYearFrom(f + dir * 12)) : go(months ? addMonths(cursor, dir * 12) : week ? addDays(cursor, dir * 7) : addMonths(cursor, dir));
+  const step = (dir: -1 | 1) => years ? scrollYears(dir) : go(months ? addMonths(cursor, dir * 12) : week ? addDays(cursor, dir * 7) : addMonths(cursor, dir));
   // pressing and holding an arrow keeps stepping (a date of birth is decades away); a key press (click without a pointer) steps once
   const stepNow = React.useRef(step);
   stepNow.current = step;
@@ -164,10 +167,28 @@ export default function DateCalendar({ value = "", onPick, min, max, events, onA
     onClick: (e: React.MouseEvent) => { if (e.detail === 0) step(dir); },
   });
   const openMonths = () => { setSlow(true); setView("month"); setPane((p) => (p === "months" ? "days" : "months")); };
-  const openYears = () => { setSlow(true); setView("month"); setYearFrom(clampYearFrom(Number(cursor.slice(0, 4)) - 4)); setPane((p) => (p === "years" ? "days" : "years")); };
+  const openYears = () => { setSlow(true); setView("month"); settling.current = true; setPane((p) => (p === "years" ? "days" : "years")); };
   // a year chosen goes on to the months of that year (year, then month, then day)
   const chooseYear = (y: number) => { setSlow(false); setCursor(clampDay(addMonths(cursor, (y - Number(cursor.slice(0, 4))) * 12), min, max)); setPane("months"); };
-  const yearAllowed = (y: number) => { const yy = String(y).padStart(4, "0"); return (!isYmd(min) || `${yy}-12-31` >= min) && (!isYmd(max) || `${yy}-01-01` <= max); };
+  const cursorYear = Number(cursor.slice(0, 4));
+  const firstYear = Math.min(isYmd(min) ? Number(min.slice(0, 4)) : YEARS_FROM, cursorYear);
+  const lastYear = Math.max(isYmd(max) ? Number(max.slice(0, 4)) : YEARS_TO, cursorYear);
+  const yearList = React.useMemo(() => Array.from({ length: lastYear - firstYear + 1 }, (_, i) => firstYear + i), [firstYear, lastYear]);
+  const rowPx = () => { const kids = yearsBox.current?.children; return kids && kids.length > 3 ? (kids[3] as HTMLElement).offsetTop - (kids[0] as HTMLElement).offsetTop : 0; };
+  // the arrows move the list four rows (twelve years) up or down
+  const scrollYears = (dir: -1 | 1) => { const box = yearsBox.current; if (!box) return; settling.current = false; box.scrollBy({ top: dir * 4 * (rowPx() || 1), behavior: reducedMotion() ? "auto" : "smooth" }); };
+  // when the list opens, the year of the box is put in the second row, so the years before it and after it are both in sight
+  const alignYears = () => { const box = yearsBox.current; const px = rowPx(); if (!box || !px) return; box.scrollTop = Math.max(0, Math.floor((cursorYear - firstYear) / 3) - 1) * px; };
+  React.useEffect(() => {
+    const box = yearsBox.current;
+    if (!years || !box) return;
+    alignYears();
+    // the strip is still growing for a moment (week into month): each growth puts the list back in place, until the person touches it
+    const watch = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => { if (settling.current) alignYears(); });
+    watch?.observe(box);
+    const stop = setTimeout(() => { settling.current = false; }, 1200);
+    return () => { watch?.disconnect(); clearTimeout(stop); };
+  }, [years]); // eslint-disable-line react-hooks/exhaustive-deps
   const chooseMonth = (m: number) => { setSlow(false); setCursor(clampDay(addMonths(cursor, m - (Number(cursor.slice(5, 7)) - 1)), min, max)); setPane("days"); };
   const monthAllowed = (m: number) => { const probe = addMonths(cursor, m - (Number(cursor.slice(5, 7)) - 1)); const first = `${probe.slice(0, 8)}01`; const last = addDays(addMonths(first, 1), -1); return inRange(first, min, max) || inRange(last, min, max) || (isYmd(min) && first < min && last > (max ?? "9999-12-31")); };
   const goToday = () => { const d = clampDay(now, min, max); if (inRange(now, min, max)) pick(d); else go(d); };
@@ -245,9 +266,9 @@ export default function DateCalendar({ value = "", onPick, min, max, events, onA
               <button type="button" key={name} className="dcal-month" tabIndex={months ? 0 : -1} disabled={!months || !monthAllowed(m)} aria-pressed={Number(cursor.slice(5, 7)) - 1 === m} onClick={() => chooseMonth(m)}>{name.slice(0, 3)}</button>
             ))}
           </div>
-          <div className="dcal-years" aria-hidden={!years} role="group" aria-label={`Years ${yearFrom} to ${yearFrom + 11}`}>
-            {Array.from({ length: 12 }, (_, i) => yearFrom + i).map((y) => (
-              <button type="button" key={y} className="dcal-year" tabIndex={years ? 0 : -1} disabled={!years || !yearAllowed(y)} aria-pressed={Number(cursor.slice(0, 4)) === y} onClick={() => chooseYear(y)}>{y}</button>
+          <div ref={yearsBox} className="dcal-years" aria-hidden={!years} role="group" aria-label="Years" onWheel={() => { settling.current = false; }} onTouchStart={() => { settling.current = false; }} onPointerDown={() => { settling.current = false; }}>
+            {yearList.map((y) => (
+              <button type="button" key={y} className="dcal-year" tabIndex={years ? (y === cursorYear ? 0 : -1) : -1} disabled={!years} aria-pressed={cursorYear === y} onClick={() => chooseYear(y)}>{y}</button>
             ))}
           </div>
           <div className="dcal-pilltrack" style={{ transform: rowsTransform }}>

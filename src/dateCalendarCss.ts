@@ -18,6 +18,9 @@ export const GEO = {
   pill: { width: 45, height: 49, lift: 2.5 },
 } as const;
 
+/** The height of a row of years plus the gap under it, in u: the list of years (a scrolling column of rows of three) is made of rows this tall. */
+export const YEAR_ROW_U = 72;
+
 /** The files of the typeface of the video (Geist and Geist Mono, SIL Open Font License, cut down to what the calendar writes). Each app serves them from its own public/fonts/geist/ folder, the way it serves its other fonts (the content security policy lets fonts come only from the app itself). */
 export const CALENDAR_FONT_FILES = { sans: "/fonts/geist/geist-calendar.woff2", mono: "/fonts/geist/geist-mono-calendar.woff2" } as const;
 
@@ -115,6 +118,11 @@ box-shadow:${u(-8)} ${u(-14)} ${u(24)} var(--dc-glow-near),${u(-18)} ${u(-26)} $
 .dcal-trough>.dcal-dow,.dcal-trough>.dcal-clip,.dcal-trough>.dcal-pilltrack{transition:opacity .2s ease,height var(--dc-tr) cubic-bezier(.6,.1,.3,.9),transform var(--dc-tr) cubic-bezier(.6,.1,.3,.9)}
 .dcal[data-pane] .dcal-dow,.dcal[data-pane] .dcal-clip,.dcal[data-pane] .dcal-pilltrack{opacity:0;pointer-events:none}
 .dcal-months,.dcal-years{position:absolute;inset:${u(14)} ${u(8)} ${u(10)};display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,1fr);gap:${u(4)};opacity:0;pointer-events:none;transition:opacity .2s ease}
+/* the years are a long list that scrolls up and down (wheel, finger, arrows, keys) with no scroll bar; the list fades at its top and bottom edge to show there is more */
+.dcal-years{inset:0;border-radius:inherit;padding:${u(14)} ${u(8)} ${u(10)};grid-template-rows:none;grid-auto-rows:${u(YEAR_ROW_U - 4)};align-content:start;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;-ms-overflow-style:none;scroll-snap-type:y proximity;scroll-padding:${u(14)} 0 ${u(10)};
+-webkit-mask-image:linear-gradient(to bottom,transparent,#000 ${u(24)},#000 calc(100% - ${u(24)}),transparent);mask-image:linear-gradient(to bottom,transparent,#000 ${u(24)},#000 calc(100% - ${u(24)}),transparent)}
+.dcal-years::-webkit-scrollbar{display:none;width:0;height:0}
+.dcal-year{scroll-snap-align:start}
 .dcal[data-pane='months'] .dcal-months,.dcal[data-pane='years'] .dcal-years{opacity:1;pointer-events:auto;transition-delay:.1s}
 .dcal-month,.dcal-year{border-radius:${u(17)};font-size:${u(19.6)};font-weight:420;color:var(--dc-ink);transition:color .2s}
 .dcal-month[aria-pressed='true'],.dcal-year[aria-pressed='true']{color:var(--dc-accent);font-weight:560;background:linear-gradient(145deg,var(--dc-raise-a),var(--dc-raise-b));box-shadow:${u(-6)} ${u(-6)} ${u(14)} var(--dc-r-glow),${u(7)} ${u(8)} ${u(15)} var(--dc-r-dark)}
