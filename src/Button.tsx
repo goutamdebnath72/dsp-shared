@@ -12,6 +12,8 @@ import * as React from "react";
 import { Loader2 } from "lucide-react";
 import { cn } from "./cn";
 import { createPressGate, pressOnce } from "./pressGate";
+import { NeonStyle } from "./NeonStyle";
+import { NEON_CLASS } from "./neonCss";
 
 export interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -21,7 +23,8 @@ export interface ButtonProps
     | "outline"
     | "ghost"
     | "danger"
-    | "success";
+    | "success"
+    | "neon";
   size?: "sm" | "md" | "lg" | "icon";
   loading?: boolean;
   /** The one-press rule: while the work of `onClick` is going on the button cannot be pressed again (see the top of this file). */
@@ -41,6 +44,8 @@ const variantClasses: Record<NonNullable<ButtonProps["variant"]>, string> = {
     "border border-red-500/35 bg-red-500/10 text-red-700 hover:bg-red-500/20 dark:text-red-300",
   success:
     "bg-gradient-to-br from-emerald-500 to-emerald-700 text-white shadow-[0_0.6rem_1.5rem_-0.5rem_rgb(16_185_129/0.6)] ring-1 ring-white/20 enabled:hover:-translate-y-0.5",
+  // the neon hover button of my video (src/neonCss.ts): the look is all in that style, so only its class is named here
+  neon: NEON_CLASS,
 };
 
 const sizeClasses: Record<NonNullable<ButtonProps["size"]>, string> = {
@@ -96,6 +101,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         {...props}
         onClick={press}
       >
+        {variant === "neon" && <NeonStyle />}
         {(loading || running) && <Loader2 className="size-4 animate-spin" />}
         {children}
       </button>
