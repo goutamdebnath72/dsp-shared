@@ -1,6 +1,6 @@
 // src/SlideSwitch.tsx   (dsp-shared: the ONE sliding choice switch of all three apps; there is no other file like it).
 //
-// A pill with two or more choices and a coloured thumb that SLIDES to the chosen one (it moves along the pill, it does not jump or fade): the super-admin dashboard's General / System view, the Raise form's For Myself / Another User, and any
+// A pill with two or more choices and a coloured thumb that SLIDES to the chosen one with the slow-motion stretch-and-bounce of dsp-shared/SlideTrack (the one sliding pill of all the apps; the thumb is its pill): the super-admin dashboard's General / System view, the Raise form's For Myself / Another User, and any
 // place that needs "pick one of a few" in future. It is controlled: the page keeps the value, this draws it.
 //
 //   <SlideSwitch ariaLabel="Raise incident for" value={raiseFor} onChange={setRaiseFor} tone="amber"
@@ -12,11 +12,12 @@
 //   options[].wrap                  puts the choice's button inside something else (the dashboard wraps "System View" in a tooltip); it receives the ready button and returns what to draw in its place;
 //   tone                            the colour of the thumb and of the pill's edge: "primary" (the app's blue), "amber", "violet", "emerald", "rose". A new colour is one more line in TONES below.
 //   size                            "sm" (small pages, in a header row) or "md" (a page's own control);   className  extra classes for the pill.
-// Any number of options works (the thumb is 1/N of the pill and moves N-1 of its own widths); a value that matches no option shows no thumb.
+// Any number of options works (the thumb is measured from the chosen button); a value that matches no option shows no thumb.
 // Needs in the app: the Tailwind scan of this package (@source "…/node_modules/dsp-shared/src" in the stylesheet) and the colours `ink`, `ink-soft`, `primary`. Import: import SlideSwitch from "dsp-shared/SlideSwitch";
 
 import type { ReactElement, ReactNode } from "react";
 import { cn } from "./cn";
+import SlideTrack from "./SlideTrack";
 
 export type SlideSwitchTone = "primary" | "amber" | "violet" | "emerald" | "rose";
 export type SlideSwitchSize = "sm" | "md";
@@ -56,35 +57,21 @@ const SIZES: Record<SlideSwitchSize, string> = {
   md: "px-4 py-1.5 text-xs font-semibold sm:px-5 sm:text-sm",
 };
 
-/** Where the thumb sits: its width as a part of the pill's inner width, and how many of its own widths it has moved. Pure, so the self-test can check it. */
-export function thumbPlace(count: number, index: number): { width: string; shift: string } | null {
-  if (count < 1 || index < 0 || index >= count) return null;
-  return { width: `calc((100% - 0.5rem) / ${count})`, shift: `translateX(${index * 100}%)` };
-}
-
 export default function SlideSwitch<V extends string = string>({ options, value, onChange, ariaLabel, tone = "primary", size = "md", className }: SlideSwitchProps<V>) {
   const t = TONES[tone];
-  const index = options.findIndex((o) => o.value === value);
-  const place = thumbPlace(options.length, index);
 
   return (
-    <div
+    <SlideTrack
       role="group"
       aria-label={ariaLabel}
       style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}
+      pillClassName={cn("rounded-full", t.thumb)}
       className={cn(
         "relative inline-grid rounded-full border bg-white/85 p-1 shadow-[0_1px_0_rgb(255_255_255/0.85)_inset,0_0.35rem_1rem_-0.4rem_rgb(3_105_161/0.18)] backdrop-blur-xl dark:bg-gradient-to-r dark:from-sky-950/75 dark:via-[#0d2236]/90 dark:to-[#071522]/95 dark:shadow-[0_1px_0_rgb(255_255_255/0.12)_inset,0_0.5rem_1.25rem_-0.4rem_rgb(0_0_0/0.6)]",
         t.edge,
         className,
       )}
     >
-      {place && (
-        <span
-          aria-hidden
-          style={{ width: place.width, transform: place.shift }}
-          className={cn("pointer-events-none absolute bottom-1 left-1 top-1 rounded-full transition-transform duration-300 ease-out motion-reduce:transition-none", t.thumb)}
-        />
-      )}
       {options.map((o) => {
         const chosen = o.value === value;
         const button = (
@@ -93,10 +80,11 @@ export default function SlideSwitch<V extends string = string>({ options, value,
             type="button"
             disabled={o.disabled}
             title={o.title}
+            data-slide-item
             aria-pressed={chosen}
             onClick={() => onChange(o.value)}
             className={cn(
-              "relative z-10 inline-flex cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-45",
+              "inline-flex cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-full disabled:cursor-not-allowed disabled:opacity-45",
               SIZES[size],
               chosen ? t.on : "text-ink-soft hover:text-ink",
             )}
@@ -107,6 +95,6 @@ export default function SlideSwitch<V extends string = string>({ options, value,
         );
         return o.wrap ? <span key={o.value} className="contents">{o.wrap(button)}</span> : button;
       })}
-    </div>
+    </SlideTrack>
   );
 }

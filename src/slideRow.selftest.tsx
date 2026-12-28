@@ -5,7 +5,7 @@
 import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import SlideTrack, { SLIDE_SELECTOR } from "./SlideTrack";
-import { SLIDE_LEAD, SLIDE_TRAIL, SLIDE_FRAMES, SLIDE_VIDEO_SECONDS, SLIDE_PACE, linearEasing } from "./slidePillCurves";
+import { SLIDE_LEAD, SLIDE_TRAIL, SLIDE_FRAMES, SLIDE_VIDEO_SECONDS, SLIDE_PACE, SLIDE_MAX_PAST, linearEasing, pastScale, scalePast } from "./slidePillCurves";
 import { SLIDE_CSS } from "./slidePillCss";
 
 let passed = 0, failed = 0;
@@ -35,12 +35,16 @@ const html = renderToStaticMarkup(
     <button type="button" data-slide-item role="radio" aria-checked="false">B</button>
   </SlideTrack>,
 );
-ok("the style is hoisted once, the row is a div with the pill (hidden from the screen reader) first, inside a clip box so the flight past the target stays within the row, then the app's own buttons untouched", /data-href="dsp-slide-track"/.test(html) && /<div class="dsl-track row" role="radiogroup" aria-label="View"><span class="dsl-clip" aria-hidden="true"><span class="dsl-pill"><\/span><\/span><button type="button" data-slide-item="true" role="radio" aria-checked="true">A<\/button>/.test(html));
+ok("the style is hoisted once, the row is a div with the pill (hidden from the screen reader) first, inside a clip box so the flight past the target stays within the row, then the app's own buttons untouched", /data-href="dsp-slide-track"/.test(html) && /<div class="dsl-track row" role="radiogroup" aria-label="View"><span class="dsl-clip" aria-hidden="true"><span class="dsl-pill bg-x"><\/span><\/span><button type="button" data-slide-item="true" role="radio" aria-checked="true">A<\/button>/.test(html));
 ok("the chosen item is found by the marks the apps already use", ["aria-checked", "aria-selected", "aria-pressed", "aria-current", "data-active"].every((m) => SLIDE_SELECTOR.includes(m)));
 const nav = renderToStaticMarkup(<SlideTrack as="nav"><a data-slide-item aria-current="page" href="/">x</a></SlideTrack>);
 ok("it can be a nav", /<nav class="dsl-track">/.test(nav));
 const pkg = JSON.parse(read("../package.json")) as { exports: Record<string, { default: string }> };
 ok("the package gives the apps the row, its curves and its style", ["./SlideTrack", "./slidePillCurves", "./slidePillCss"].every((k) => pkg.exports[k]));
 
+ok("a short move keeps all of the video's fly-past (two items of 124 px, pill 103 px wide: no scaling)", pastScale(250, 103) === 1 && pastScale(0, 100) === 1);
+ok("a long move is scaled so the fly-past never exceeds what the video shows (half the pill's width): six items of 88 px, pill 80 px wide", (() => { const k = pastScale(528, 80); const past = (Math.max(...scalePast(SLIDE_LEAD, k)) - 1) * 528; return k < 0.4 && Math.abs(past - SLIDE_MAX_PAST * 80) < 1; })());
+ok("the scaled curve starts at 0, ends at 1, is the same until it first reaches 1, and never flies past by more than the scale allows", (() => { const c = scalePast(SLIDE_LEAD, 0.25); const first = SLIDE_LEAD.findIndex((v) => v >= 1); return c[0] === 0 && c[c.length - 1] === 1 && c.slice(0, first).every((v, i) => v === SLIDE_LEAD[i]) && Math.max(...c) <= 1.0501; })());
+ok("the scale is never above 1 and a very narrow pill keeps a little", pastScale(1, 1000) === 1 && pastScale(500, 10) > 0);
 console.log(`slideTrack selftest: ${passed} passed, ${failed} failed`);
 if (failed) process.exit(1);
