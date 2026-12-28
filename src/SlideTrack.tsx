@@ -20,6 +20,7 @@
 import * as React from "react";
 import { SLIDE_CSS } from "./slidePillCss";
 import { SLIDE_LEAD, SLIDE_TRAIL, linearEasing, pastScale, scalePast } from "./slidePillCurves";
+import { itemShift } from "./slideShift";
 
 /** What marks the chosen item (the app uses whichever its buttons already say). */
 export const SLIDE_SELECTOR = "[data-slide-item][aria-checked='true'],[data-slide-item][aria-selected='true'],[data-slide-item][aria-pressed='true'],[data-slide-item][aria-current]:not([aria-current='false']),[data-slide-item][data-active]";
@@ -48,8 +49,11 @@ export default function SlideTrack({ as: Tag = "div", className, pillClassName, 
     if (!item) { box.removeAttribute("data-ready"); last.current = { item: null, centre: 0, middle: 0, key: "" }; return; }
     const rem = rootRem();
     const b = box.getBoundingClientRect();
-    const r = item.getBoundingClientRect();
-    if (!r.width) return; // hidden for now (a closed panel): measured again when it shows
+    const rect = item.getBoundingClientRect();
+    if (!rect.width) return; // hidden for now (a closed panel): measured again when it shows
+    // the item as it stands in the row: a hover that lifts it (a translate) must not move the pill with it, or the pill would stand partly outside its clip box all through the slide and lose its top border (src/slideShift.ts)
+    const sh = itemShift(getComputedStyle(item), rect.width, rect.height);
+    const r = { left: rect.left - sh.x, right: rect.right - sh.x, top: rect.top - sh.y, bottom: rect.bottom - sh.y, width: rect.width, height: rect.height };
     // the clip box (and so the pill's right and bottom edges) is as big as what the row really scrolls: a row that does not scroll but has something hanging out of it (a drop-down list opened under a tab, an absolute badge) is measured by its own size, or the pill would stretch down to that overhang
     const cs = getComputedStyle(box);
     const scrolls = (v: string) => v === "auto" || v === "scroll" || v === "hidden" || v === "clip";
@@ -111,11 +115,8 @@ export default function SlideTrack({ as: Tag = "div", className, pillClassName, 
     watch?.observe(box);
     box.querySelectorAll("[data-slide-item]").forEach((el) => watch?.observe(el));
     window.addEventListener("resize", again);
-    // my request, 2026-12-28 (the chosen month tile of the payslips had its top border cut): an item that lifts on hover (a translate or transform) is still lifted when it is clicked, so the pill measured it 2px too high and stood partly outside the clip box. The size observers do not see a transform, so when an item's translate or transform has finished moving, the pill is measured again (and glides the last 2px)
-    const settled = (e: TransitionEvent) => { if (e.propertyName === "translate" || e.propertyName === "transform") place(true); };
-    box.addEventListener("transitionend", settled);
     document.fonts?.ready.then(again).catch(() => undefined);
-    return () => { watch?.disconnect(); window.removeEventListener("resize", again); box.removeEventListener("transitionend", settled); };
+    return () => { watch?.disconnect(); window.removeEventListener("resize", again); };
   }, [place, children]);
 
   return (

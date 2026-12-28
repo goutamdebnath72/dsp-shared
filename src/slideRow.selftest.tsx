@@ -7,6 +7,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import SlideTrack, { SLIDE_SELECTOR } from "./SlideTrack";
 import { SLIDE_LEAD, SLIDE_TRAIL, SLIDE_FRAMES, SLIDE_VIDEO_SECONDS, SLIDE_PACE, SLIDE_MAX_PAST, linearEasing, pastScale, scalePast } from "./slidePillCurves";
 import { SLIDE_CSS } from "./slidePillCss";
+import { translateShift, transformShift, itemShift } from "./slideShift";
 
 let passed = 0, failed = 0;
 const ok = (name: string, cond: boolean) => { if (cond) passed++; else { failed++; console.log("FAIL:", name); } };
@@ -47,6 +48,8 @@ ok("a long move is scaled so the fly-past never exceeds what the video shows (ha
 ok("the scaled curve starts at 0, ends at 1, is the same until it first reaches 1, and never flies past by more than the scale allows", (() => { const c = scalePast(SLIDE_LEAD, 0.25); const first = SLIDE_LEAD.findIndex((v) => v >= 1); return c[0] === 0 && c[c.length - 1] === 1 && c.slice(0, first).every((v, i) => v === SLIDE_LEAD[i]) && Math.max(...c) <= 1.0501; })());
 ok("the scale is never above 1 and a very narrow pill keeps a little", pastScale(1, 1000) === 1 && pastScale(500, 10) > 0);
 ok("a row with something hanging out of it (an open drop-down under a tab) is measured by its own size, not by the overhang: the pill's right and bottom edges use the row's client size unless the row scrolls", (() => { const src = readFileSync(new URL("./SlideTrack.tsx", import.meta.url), "utf8"); return /scrolls\(cs\.overflowX\)/.test(src) && /scrolls\(cs\.overflowY\)/.test(src) && !/box\.scrollHeight \/ rem/.test(src) && !/box\.clientHeight - \(r\.bottom/.test(src); })());
-ok("an item that lifts on hover is measured again when its translate or transform has finished (the chosen tile no longer stands 2px high with its top border cut)", (() => { const src = readFileSync(new URL("./SlideTrack.tsx", import.meta.url), "utf8"); return /addEventListener\("transitionend", settled\)/.test(src) && /removeEventListener\("transitionend", settled\)/.test(src) && /"translate" \|\| e\.propertyName === "transform"/.test(src); })());
+ok("the item's hover lift is taken off before the pill is measured, so the pill never stands 2px high (top border cut) while it slides", (() => { const src = read("./SlideTrack.tsx"); return /itemShift\(getComputedStyle\(item\), rect\.width, rect\.height\)/.test(src) && /top: rect\.top - sh\.y/.test(src) && !/transitionend/.test(src); })());
+ok("slideShift: translate none = 0; '0px -2px' lifts 2px; a percentage is of the item's own size", (() => { const a = translateShift("none", 100, 50), b = translateShift("0px -2px", 100, 50), c = translateShift("10% 20%", 100, 50); return a.x === 0 && a.y === 0 && b.x === 0 && b.y === -2 && c.x === 10 && c.y === 10; })());
+ok("slideShift: a matrix and a matrix3d give their move, 'none' gives none, both properties add up", (() => { const a = transformShift("matrix(1, 0, 0, 1, 3, -4)"), b = transformShift("matrix3d(1,0,0,0, 0,1,0,0, 0,0,1,0, 5,6,0,1)"), c = transformShift("none"), d = itemShift({ translate: "0px -2px", transform: "matrix(1, 0, 0, 1, 1, 1)" }, 10, 10); return a.x === 3 && a.y === -4 && b.x === 5 && b.y === 6 && c.x === 0 && d.x === 1 && d.y === -1; })());
 console.log(`slideTrack selftest: ${passed} passed, ${failed} failed`);
 if (failed) process.exit(1);
