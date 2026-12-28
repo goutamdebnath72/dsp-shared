@@ -1,18 +1,18 @@
 "use client";
 // src/DateField.tsx
 //
-// A DATE FIELD WHOSE CALENDAR BUTTON OPENS AND CLOSES THE CALENDAR, the same in every app (the intranet, ESS; IMS's own pickers behave the same way): the browser's own little calendar icon only opens the calendar (a second click on it opens it again instead of closing it),
-// so this hides that icon and draws a button that toggles.
-// The typing part is still the browser's date input (day, month, year; the keyboard works; min and max are respected). The button opens the calendar with showPicker() and closes it by taking the focus away from the input, which makes the browser drop its calendar.
-// The button counts the calendar as open from the moment it opens it until the input loses focus (a click anywhere else) or a date is chosen. On a mouse press the button does not take the focus, otherwise the input would lose focus the instant the button is pressed and the second press would open again.
+// A DATE FIELD WHOSE CALENDAR BUTTON OPENS AND CLOSES THE ONE SHARED CALENDAR, the same in every app (the intranet, ESS; IMS's date picker uses the same calendar): the browser's own little calendar icon is hidden and the button draws the shared calendar of the three apps (DateCalendar.tsx, opened by CalendarPopover.tsx) instead of the browser's own window (my request, 2026-12-28: one calendar everywhere, the one in the video).
+// The typing part is still the browser's date input (day, month, year; the keyboard works; min and max are respected; typing a date while the calendar is open moves the calendar to it). The button opens the calendar and, pressed again, closes it; a day picked in the calendar goes into the input and the calendar closes by itself; Escape or a press outside closes it.
+// On a mouse press the button does not take the focus (the input keeps it, so typing still works); with the keyboard (Enter or Space on the button) the focus moves into the calendar, onto the chosen day.
 //
-// NOTHING HERE DEPENDS ON THE APP: no Tailwind class (the app may use Tailwind 3, 4 or none), no icon library (the icon is drawn here), only React. The few rules it needs are one <style> block that React puts in the page once (rem sizes, so it follows the page's own scale).
+// NOTHING HERE DEPENDS ON THE APP: no Tailwind class (the app may use Tailwind 3, 4 or none), no icon library (the icon is drawn here), only React. The few rules the field needs are one <style> block that React puts in the page once (rem sizes, so it follows the page's own scale); the calendar brings its own.
 // The look of the field itself is the app's own: `className` goes on the input. The button's colour is the text colour of the place, a little faded. `compact` is for small fields (a narrower button and icon).
 // Any other input attribute (disabled, required, readOnly, aria-invalid, style, data-...) goes to the input.
 // Props: id, value (yyyy-MM-dd), onChange(value), min, max, label (for the screen reader, default "Calendar"), className, compact.
 // Used by: ESS medical-bill ClaimStudio.tsx; the intranet's date tool and admin panels. Import: import DateField from "dsp-shared/DateField";
 
 import * as React from "react";
+import CalendarPopover from "./CalendarPopover";
 
 /** What the button does when it is pressed: it closes a calendar that is open and opens one that is closed. Kept apart so the rule is tested without a browser. */
 export const calendarAction = (open: boolean): "close" | "open" => (open ? "close" : "open");
@@ -53,29 +53,33 @@ const CalendarIcon = () => (
 
 export default function DateField({ id, value, onChange, min, max, label = "Calendar", className, compact = false, onBlur, disabled, readOnly, ...rest }: DateFieldProps) {
   const input = React.useRef<HTMLInputElement>(null);
+  const box = React.useRef<HTMLDivElement>(null);
   const [open, setOpen] = React.useState(false);
+  const [byKey, setByKey] = React.useState(false);
   const inert = Boolean(disabled || readOnly);
 
-  const toggle = () => {
-    const el = input.current;
-    if (!el || inert) return;
-    if (calendarAction(open) === "close") { el.blur(); setOpen(false); return; }
-    el.focus();
-    try { el.showPicker(); setOpen(true); } catch { /* a browser without showPicker: nothing to open, the date is still typed in the field */ }
+  /** `detail` is 0 for a press made with the keyboard (Enter or Space); a mouse or finger press has the number of clicks. */
+  const toggle = (e: React.MouseEvent) => {
+    if (inert) return;
+    if (calendarAction(open) === "close") { setOpen(false); return; }
+    setByKey(e.detail === 0);
+    setOpen(true);
   };
+  const close = React.useCallback(() => setOpen(false), []);
 
   return (
-    <div className={compact ? "dsp-date-field dsp-date-field-compact" : "dsp-date-field"}>
+    <div ref={box} className={compact ? "dsp-date-field dsp-date-field-compact" : "dsp-date-field"}>
       <style href="dsp-date-field" precedence="default">{CSS}</style>
       <input
         {...rest}
         ref={input} id={id} type="date" min={min} max={max} value={value} disabled={disabled} readOnly={readOnly} className={className}
-        onChange={(e) => { onChange(e.target.value); setOpen(false); }}
-        onBlur={(e) => { setOpen(false); onBlur?.(e); }}
+        onChange={(e) => onChange(e.target.value)}
+        onBlur={onBlur}
       />
-      <button type="button" onClick={toggle} onMouseDown={(e) => e.preventDefault()} disabled={inert} aria-label={label} aria-expanded={open} aria-controls={id}>
+      <button type="button" onClick={toggle} onMouseDown={(e) => e.preventDefault()} disabled={inert} aria-label={label} aria-expanded={open} aria-haspopup="dialog" aria-controls={id}>
         <CalendarIcon />
       </button>
+      <CalendarPopover anchor={box} open={open && !inert} onClose={close} focusOnOpen={byKey} value={value} min={min} max={max} onPick={onChange} />
     </div>
   );
 }

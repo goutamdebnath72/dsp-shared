@@ -3,7 +3,7 @@
 //
 // The date field's rules, without a browser: the button closes an open calendar and opens a closed one, the field is still a date input with its limits, the browser's own icon is hidden (the button replaces it), the button says what it does and whether the calendar is open,
 // a disabled or read-only field has a button that does nothing, and nothing in it depends on the app (no Tailwind class, no icon library).
-// The real clicking (open, press again, closed) was checked in Chrome, because the calendar is the browser's own window.
+// The calendar it opens is the shared one (calendar.selftest.tsx); the real clicking (open, press again, closed, a day picked, Escape, an outside press) was checked in Chrome with a script.
 
 import * as React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -32,7 +32,7 @@ const ro = renderToStaticMarkup(<DateField id="r" value="2026-12-01" onChange={n
 ok("a read-only field has a disabled button too", /<button[^>]*disabled/.test(ro));
 
 const src = readFileSync(new URL("./DateField.tsx", import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
-ok("nothing in it depends on the app: it imports only React, and uses no Tailwind class name or icon library", /from "react"|from 'react'/.test(src) && !/lucide|@mui|tailwind/i.test(src) && (src.match(/^import /gm) ?? []).length === 1);
+ok("nothing in it depends on the app: it imports only React and the package's own calendar window, and uses no Tailwind class name or icon library", /from "react"|from 'react'/.test(src) && !/lucide|@mui|tailwind/i.test(src) && (src.match(/^import /gm) ?? []).length === 2 && /from "\.\/CalendarPopover"/.test(src));
 
 console.log(`DateField selftest: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
