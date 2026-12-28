@@ -76,9 +76,11 @@ box-shadow:${u(-8)} ${u(-14)} ${u(24)} var(--dc-glow-near),${u(-18)} ${u(-26)} $
 .dcal-big{left:${u(-4)};top:${u(26)};font-size:${u(118.5)};font-weight:300;line-height:1;letter-spacing:${u(-3)};color:var(--dc-big);font-variant-numeric:lining-nums}
 .dcal-meta{right:${u(-1)};top:${u(61)};text-align:right}
 .dcal-meta b{display:block;font-size:${u(20.7)};font-weight:520;line-height:1.2;color:var(--dc-ink)}
-.dcal-meta .dcal-label{display:block;margin:${u(5)} 0 0 auto;text-align:right;font-size:${u(14.5)};font-weight:420;line-height:1.2;color:var(--dc-soft)}
-.dcal-meta button.dcal-label{cursor:pointer;transition:color .2s}
-.dcal-meta button.dcal-label:hover{color:var(--dc-ink)}
+.dcal-meta .dcal-label{display:flex;justify-content:flex-end;margin:${u(2)} ${u(-5)} 0 auto;font-size:${u(14.5)};font-weight:420;line-height:1.2;color:var(--dc-soft)}
+.dcal-label button{padding:${u(3)} ${u(5)};border-radius:${u(9)};cursor:pointer;transition:color .2s}
+.dcal-label .dcal-ly{margin-left:${u(-6)}}
+.dcal-label button:hover,.dcal-label button[aria-expanded='true']{color:var(--dc-ink)}
+.dcal-label button[aria-expanded='true']{color:var(--dc-accent)}
 
 /* the week strip that opens into the month */
 .dcal-trough{position:relative;width:100%;padding-bottom:${u(GEO.trough.bottom)};border-radius:${u(34)}}
@@ -109,14 +111,14 @@ box-shadow:${u(-8)} ${u(-14)} ${u(24)} var(--dc-glow-near),${u(-18)} ${u(-26)} $
 .dcal-pill-ink{position:absolute;left:0;top:0;color:var(--dc-accent);transition:transform .26s cubic-bezier(.1,.9,.9,.9)}
 .dcal-pill-ink .dcal-row{opacity:1!important}
 
-/* the months of a year, shown over the strip when the month and year under the day's name is pressed (not in the video: a date box needs a way to jump years) */
+/* the months of a year (the month under the day's name pressed) or a page of twelve years (the year pressed), shown over the strip (not in the video: a date box needs a way to jump years) */
 .dcal-trough>.dcal-dow,.dcal-trough>.dcal-clip,.dcal-trough>.dcal-pilltrack{transition:opacity .2s ease,height var(--dc-tr) cubic-bezier(.6,.1,.3,.9),transform var(--dc-tr) cubic-bezier(.6,.1,.3,.9)}
-.dcal[data-months] .dcal-dow,.dcal[data-months] .dcal-clip,.dcal[data-months] .dcal-pilltrack{opacity:0;pointer-events:none}
-.dcal-months{position:absolute;inset:${u(14)} ${u(8)} ${u(10)};display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,1fr);gap:${u(4)};opacity:0;pointer-events:none;transition:opacity .2s ease}
-.dcal[data-months] .dcal-months{opacity:1;pointer-events:auto;transition-delay:.1s}
-.dcal-month{border-radius:${u(17)};font-size:${u(19.6)};font-weight:420;color:var(--dc-ink);transition:color .2s}
-.dcal-month[aria-pressed='true']{color:var(--dc-accent);font-weight:560;background:linear-gradient(145deg,var(--dc-raise-a),var(--dc-raise-b));box-shadow:${u(-6)} ${u(-6)} ${u(14)} var(--dc-r-glow),${u(7)} ${u(8)} ${u(15)} var(--dc-r-dark)}
-.dcal-month:disabled{opacity:.3}
+.dcal[data-pane] .dcal-dow,.dcal[data-pane] .dcal-clip,.dcal[data-pane] .dcal-pilltrack{opacity:0;pointer-events:none}
+.dcal-months,.dcal-years{position:absolute;inset:${u(14)} ${u(8)} ${u(10)};display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,1fr);gap:${u(4)};opacity:0;pointer-events:none;transition:opacity .2s ease}
+.dcal[data-pane='months'] .dcal-months,.dcal[data-pane='years'] .dcal-years{opacity:1;pointer-events:auto;transition-delay:.1s}
+.dcal-month,.dcal-year{border-radius:${u(17)};font-size:${u(19.6)};font-weight:420;color:var(--dc-ink);transition:color .2s}
+.dcal-month[aria-pressed='true'],.dcal-year[aria-pressed='true']{color:var(--dc-accent);font-weight:560;background:linear-gradient(145deg,var(--dc-raise-a),var(--dc-raise-b));box-shadow:${u(-6)} ${u(-6)} ${u(14)} var(--dc-r-glow),${u(7)} ${u(8)} ${u(15)} var(--dc-r-dark)}
+.dcal-month:disabled,.dcal-year:disabled{opacity:.3}
 
 /* the line of the day: what is on, and the + */
 .dcal-foot{display:flex;align-items:center;justify-content:space-between;margin-top:${u(22)}}

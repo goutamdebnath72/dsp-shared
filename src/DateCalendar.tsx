@@ -82,6 +82,9 @@ const Plus = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
 );
 
+/** The first year of a page of twelve years: never before year 1, and the page always ends by year 9999. */
+const clampYearFrom = (y: number) => Math.min(9988, Math.max(1, y));
+
 export default function DateCalendar({ value = "", onPick, min, max, events, onAdd, defaultView = "week", today, label = "Calendar", className }: DateCalendarProps) {
   const now = today && isYmd(today) ? today : todayYmd();
   const first = React.useMemo(() => clampDay(isYmd(value) ? value : now, min, max), []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -89,7 +92,11 @@ export default function DateCalendar({ value = "", onPick, min, max, events, onA
   const [sel, setSel] = React.useState<Ymd>(first);
   const [cursor, setCursor] = React.useState<Ymd>(first);
   const [slow, setSlow] = React.useState(false);
-  const [months, setMonths] = React.useState(false);
+  // what the strip under the big day shows: the days, the twelve months of a year, or a page of twelve years
+  const [pane, setPane] = React.useState<"days" | "months" | "years">("days");
+  const [yearFrom, setYearFrom] = React.useState(() => Number(first.slice(0, 4)) - 4);
+  const months = pane === "months";
+  const years = pane === "years";
   const wantFocus = React.useRef(false);
   const root = React.useRef<HTMLDivElement>(null);
 
@@ -110,7 +117,13 @@ export default function DateCalendar({ value = "", onPick, min, max, events, onA
   const headLayer = (v: { day: Ymd; month: Ymd }, kind: "leave" | "enter" | "still", n: number) => (
     <div className="dcal-layer" key={`${n}${kind}`} {...(kind === "leave" ? { "data-leave": "", "aria-hidden": true } : kind === "enter" ? { "data-enter": "" } : {})}>
       <div className="dcal-big">{dayOfMonth(v.day)}</div>
-      <div className="dcal-meta"><b>{dayName(v.day)}</b>{kind === "leave" ? <span className="dcal-label">{monthAndYear(v.month)}</span> : <button type="button" className="dcal-label" onClick={openMonths} aria-expanded={months} aria-label={`${monthAndYear(v.month)}, choose a month`}>{monthAndYear(v.month)}</button>}</div>
+      <div className="dcal-meta"><b>{dayName(v.day)}</b>{kind === "leave" ? <span className="dcal-label">{monthAndYear(v.month)}</span> : (
+        // the month and the year are two buttons: the month opens the twelve months, the year opens the years (my request, 2026-12-28)
+        <span className="dcal-label">
+          <button type="button" className="dcal-lm" onClick={openMonths} aria-expanded={months} aria-label={`${MONTH_NAMES[Number(v.month.slice(5, 7)) - 1]}, choose a month`}>{MONTH_NAMES[Number(v.month.slice(5, 7)) - 1]}</button>
+          <button type="button" className="dcal-ly" onClick={openYears} aria-expanded={years} aria-label={`${v.month.slice(0, 4)}, choose a year`}>{v.month.slice(0, 4)}</button>
+        </span>
+      )}</div>
     </div>
   );
   const eventLayer = (v: { day: Ymd; month: Ymd }, kind: "leave" | "enter" | "still", n: number) => {
@@ -137,7 +150,7 @@ export default function DateCalendar({ value = "", onPick, min, max, events, onA
     onPick(day);
   };
   const go = (day: Ymd) => { setSlow(false); setCursor(clampDay(day, min, max)); };
-  const step = (dir: -1 | 1) => go(months ? addMonths(cursor, dir * 12) : week ? addDays(cursor, dir * 7) : addMonths(cursor, dir));
+  const step = (dir: -1 | 1) => years ? setYearFrom((f) => clampYearFrom(f + dir * 12)) : go(months ? addMonths(cursor, dir * 12) : week ? addDays(cursor, dir * 7) : addMonths(cursor, dir));
   // pressing and holding an arrow keeps stepping (a date of birth is decades away); a key press (click without a pointer) steps once
   const stepNow = React.useRef(step);
   stepNow.current = step;
@@ -150,8 +163,12 @@ export default function DateCalendar({ value = "", onPick, min, max, events, onA
     onPointerUp: stopHold, onPointerLeave: stopHold, onPointerCancel: stopHold,
     onClick: (e: React.MouseEvent) => { if (e.detail === 0) step(dir); },
   });
-  const openMonths = () => { setSlow(true); setView("month"); setMonths((m) => !m); };
-  const chooseMonth = (m: number) => { setSlow(false); setCursor(clampDay(addMonths(cursor, m - (Number(cursor.slice(5, 7)) - 1)), min, max)); setMonths(false); };
+  const openMonths = () => { setSlow(true); setView("month"); setPane((p) => (p === "months" ? "days" : "months")); };
+  const openYears = () => { setSlow(true); setView("month"); setYearFrom(clampYearFrom(Number(cursor.slice(0, 4)) - 4)); setPane((p) => (p === "years" ? "days" : "years")); };
+  // a year chosen goes on to the months of that year (year, then month, then day)
+  const chooseYear = (y: number) => { setSlow(false); setCursor(clampDay(addMonths(cursor, (y - Number(cursor.slice(0, 4))) * 12), min, max)); setPane("months"); };
+  const yearAllowed = (y: number) => { const yy = String(y).padStart(4, "0"); return (!isYmd(min) || `${yy}-12-31` >= min) && (!isYmd(max) || `${yy}-01-01` <= max); };
+  const chooseMonth = (m: number) => { setSlow(false); setCursor(clampDay(addMonths(cursor, m - (Number(cursor.slice(5, 7)) - 1)), min, max)); setPane("days"); };
   const monthAllowed = (m: number) => { const probe = addMonths(cursor, m - (Number(cursor.slice(5, 7)) - 1)); const first = `${probe.slice(0, 8)}01`; const last = addDays(addMonths(first, 1), -1); return inRange(first, min, max) || inRange(last, min, max) || (isYmd(min) && first < min && last > (max ?? "9999-12-31")); };
   const goToday = () => { const d = clampDay(now, min, max); if (inRange(now, min, max)) pick(d); else go(d); };
 
@@ -162,7 +179,7 @@ export default function DateCalendar({ value = "", onPick, min, max, events, onA
   }, [cursor]);
 
   const onKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Escape" && months) { e.stopPropagation(); setMonths(false); return; }
+    if (e.key === "Escape" && pane !== "days") { e.stopPropagation(); setPane("days"); return; }
     if (!(e.target as HTMLElement).closest(".dcal-rows")) return;
     const next = dayAfterKey(cursor, e.key);
     if (!next) return;
@@ -195,18 +212,18 @@ export default function DateCalendar({ value = "", onPick, min, max, events, onA
   const inkTransform = `translate(calc(var(--dc-u) * ${-pill.x}), calc(var(--dc-u) * ${-pill.y}))`;
 
   return (
-    <div ref={root} className={className ? `dcal ${className}` : "dcal"} data-view={view} {...(slow ? { "data-slow": "" } : {})} {...(months ? { "data-months": "" } : {})} role="group" aria-label={label} onKeyDown={onKeyDown}>
+    <div ref={root} className={className ? `dcal ${className}` : "dcal"} data-view={view} {...(slow ? { "data-slow": "" } : {})} {...(pane !== "days" ? { "data-pane": pane } : {})} role="group" aria-label={label} onKeyDown={onKeyDown}>
       <style href="dsp-date-calendar" precedence="default">{CALENDAR_CSS}</style>
       <div className="dcal-card">
         <div className="dcal-top">
           <div className="dcal-seg dcal-sunk" role="group" aria-label="View">
             <i className="dcal-seg-pill dcal-raise" aria-hidden="true" />
-            <button type="button" onClick={() => { setSlow(true); setMonths(false); setView("week"); }} aria-pressed={week}>Week</button>
-            <button type="button" onClick={() => { setSlow(true); setMonths(false); setView("month"); }} aria-pressed={!week}>Month</button>
+            <button type="button" onClick={() => { setSlow(true); setPane("days"); setView("week"); }} aria-pressed={week}>Week</button>
+            <button type="button" onClick={() => { setSlow(true); setPane("days"); setView("month"); }} aria-pressed={!week}>Month</button>
           </div>
           <div className="dcal-tools">
-            <button type="button" className="dcal-round dcal-step dcal-raise" {...holdProps(-1)} aria-label={months ? "Previous year" : week ? "Previous week" : "Previous month"}><Chevron dir="left" /></button>
-            <button type="button" className="dcal-round dcal-step dcal-raise" {...holdProps(1)} aria-label={months ? "Next year" : week ? "Next week" : "Next month"}><Chevron dir="right" /></button>
+            <button type="button" className="dcal-round dcal-step dcal-raise" {...holdProps(-1)} aria-label={years ? "Previous years" : months ? "Previous year" : week ? "Previous week" : "Previous month"}><Chevron dir="left" /></button>
+            <button type="button" className="dcal-round dcal-step dcal-raise" {...holdProps(1)} aria-label={years ? "Next years" : months ? "Next year" : week ? "Next week" : "Next month"}><Chevron dir="right" /></button>
             <button type="button" className="dcal-round dcal-tool dcal-raise" onClick={goToday} disabled={false} aria-label="Today"><Sliders /></button>
           </div>
         </div>
@@ -226,6 +243,11 @@ export default function DateCalendar({ value = "", onPick, min, max, events, onA
           <div className="dcal-months" aria-hidden={!months} role="group" aria-label={`Months of ${cursor.slice(0, 4)}`}>
             {MONTH_NAMES.map((name, m) => (
               <button type="button" key={name} className="dcal-month" tabIndex={months ? 0 : -1} disabled={!months || !monthAllowed(m)} aria-pressed={Number(cursor.slice(5, 7)) - 1 === m} onClick={() => chooseMonth(m)}>{name.slice(0, 3)}</button>
+            ))}
+          </div>
+          <div className="dcal-years" aria-hidden={!years} role="group" aria-label={`Years ${yearFrom} to ${yearFrom + 11}`}>
+            {Array.from({ length: 12 }, (_, i) => yearFrom + i).map((y) => (
+              <button type="button" key={y} className="dcal-year" tabIndex={years ? 0 : -1} disabled={!years || !yearAllowed(y)} aria-pressed={Number(cursor.slice(0, 4)) === y} onClick={() => chooseYear(y)}>{y}</button>
             ))}
           </div>
           <div className="dcal-pilltrack" style={{ transform: rowsTransform }}>
