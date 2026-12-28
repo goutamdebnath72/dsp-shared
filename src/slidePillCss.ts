@@ -3,14 +3,17 @@
 // THE STYLE OF THE SLIDING PILL (SlideTrack.tsx), my request 2026-12-28: only the MOTION comes from the video (src/slidePillCurves.ts); the colours, the corners and the text are the app's own, so every row of items keeps its look.
 // The pill is one element behind the items of a row. Its left and right edges are moved by two different easings (the edge in front and the edge behind, see the curves file), which stretches and squeezes it on its way, so no script runs while it moves: the browser does it all.
 // Sizes: the position of the pill is measured by the script in rem (one unit for all the apps), nothing here is a pixel size.
-// An app can change the look with variables on the row: --dsl-bg (the pill's colour), --dsl-radius, --dsl-shadow, --dsl-pace (the speed: 1 is the video's slow motion, 0.42 its own speed).
+// An app can change the look with classes on the pill (pillClassName) or with variables on the row: --dsl-bg (the pill's colour), --dsl-radius, --dsl-shadow, --dsl-pace (the speed: 1 is the video's slow motion, 0.42 its own speed).
 
 import { SLIDE_LEAD, SLIDE_TRAIL, SLIDE_PACE, SLIDE_VIDEO_SECONDS, linearEasing } from "./slidePillCurves";
 
 export const SLIDE_CSS = `
 .dsl-track{position:relative;--dsl-pace:${SLIDE_PACE};--dsl-dur:calc(${SLIDE_VIDEO_SECONDS}s * var(--dsl-pace));--dsl-lead:cubic-bezier(.34,1.56,.64,1);--dsl-trail:cubic-bezier(.34,1.3,.64,1)}
 @supports (transition-timing-function:linear(0,1)){.dsl-track{--dsl-lead:${linearEasing(SLIDE_LEAD)};--dsl-trail:${linearEasing(SLIDE_TRAIL)}}}
-.dsl-pill{position:absolute;z-index:0;pointer-events:none;left:var(--dsl-l,0);right:var(--dsl-r,0);top:var(--dsl-t,0);bottom:var(--dsl-b,0);border-radius:var(--dsl-radius,9999rem);background:var(--dsl-bg,#0ea5e9);box-shadow:var(--dsl-shadow,none);opacity:0}
+.dsl-clip{position:absolute;z-index:0;left:0;top:0;width:var(--dsl-cw,100%);height:var(--dsl-ch,100%);overflow:clip;border-radius:inherit;pointer-events:none}
+.dsl-pill{position:absolute;z-index:0;pointer-events:none;left:var(--dsl-l,0);right:var(--dsl-r,0);top:var(--dsl-t,0);bottom:var(--dsl-b,0);opacity:0}
+/* the LOOK defaults sit in the components layer, so an app's own classes on the pill (Tailwind's bg-*, rounded-*, shadow-* utilities) win over them; styles outside any layer would beat every layered utility */
+@layer components{.dsl-pill{border-radius:var(--dsl-radius,9999rem);background:var(--dsl-bg,#0ea5e9);box-shadow:var(--dsl-shadow,none)}}
 .dsl-track[data-ready] .dsl-pill{opacity:1;transition:left var(--dsl-dur) var(--dsl-trail),right var(--dsl-dur) var(--dsl-lead),top calc(var(--dsl-pace) * .5s) ease,bottom calc(var(--dsl-pace) * .5s) ease,background-color calc(var(--dsl-pace) * .8s) ease,box-shadow calc(var(--dsl-pace) * .8s) ease,opacity .2s}
 .dsl-track[data-ready][data-dir='left'] .dsl-pill{transition:left var(--dsl-dur) var(--dsl-lead),right var(--dsl-dur) var(--dsl-trail),top calc(var(--dsl-pace) * .5s) ease,bottom calc(var(--dsl-pace) * .5s) ease,background-color calc(var(--dsl-pace) * .8s) ease,box-shadow calc(var(--dsl-pace) * .8s) ease,opacity .2s}
 .dsl-track[data-snap] .dsl-pill{transition:none!important}

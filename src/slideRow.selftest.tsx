@@ -1,5 +1,5 @@
-// src/slideTrack.selftest.tsx
-// Run: npx tsx src/slideTrack.selftest.tsx
+// src/slideRow.selftest.tsx
+// Run: npx tsx src/slideRow.selftest.tsx
 //
 // Guards the slow-mo continuity row (SlideTrack.tsx): the motion measured from the video, the style that uses it, the row's markup, and that nothing in it is a pixel size.
 import { readFileSync } from "node:fs";
@@ -35,7 +35,7 @@ const html = renderToStaticMarkup(
     <button type="button" data-slide-item role="radio" aria-checked="false">B</button>
   </SlideTrack>,
 );
-ok("the style is hoisted once, the row is a div with the pill (hidden from the screen reader) first, then the app's own buttons untouched", /data-href="dsp-slide-track"/.test(html) && /<div class="dsl-track row" role="radiogroup" aria-label="View"><span class="dsl-pill" aria-hidden="true"><\/span><button type="button" data-slide-item="true" role="radio" aria-checked="true">A<\/button>/.test(html));
+ok("the style is hoisted once, the row is a div with the pill (hidden from the screen reader) first, inside a clip box so the flight past the target stays within the row, then the app's own buttons untouched", /data-href="dsp-slide-track"/.test(html) && /<div class="dsl-track row" role="radiogroup" aria-label="View"><span class="dsl-clip" aria-hidden="true"><span class="dsl-pill"><\/span><\/span><button type="button" data-slide-item="true" role="radio" aria-checked="true">A<\/button>/.test(html));
 ok("the chosen item is found by the marks the apps already use", ["aria-checked", "aria-selected", "aria-pressed", "aria-current", "data-active"].every((m) => SLIDE_SELECTOR.includes(m)));
 const nav = renderToStaticMarkup(<SlideTrack as="nav"><a data-slide-item aria-current="page" href="/">x</a></SlideTrack>);
 ok("it can be a nav", /<nav class="dsl-track">/.test(nav));

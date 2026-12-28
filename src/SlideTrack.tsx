@@ -13,6 +13,7 @@
 //   - an item may carry data-slide-pill="class names" to give the pill other classes while it is chosen (a green pill for "Clear", an amber one for "Doubtful"): the pill fades from one colour to the other while it travels;
 //   - the text colour of the chosen item is the app's own (it changes while the pill arrives); the chosen item must not paint a background of its own, the pill is its background.
 // Measuring: after every render the chosen item is measured against the row (in rem, so a scrolled row and every screen size are right), and the pill's edges are set. The first time nothing moves (the pill just appears); a resize puts the pill in place without a slide.
+// The pill lives in a clip box (.dsl-clip) the size of the row's content, so its flight past the first or the last item stops at the row's edge.
 // Exports: default SlideTrack, SLIDE_SELECTOR.
 
 import * as React from "react";
@@ -52,6 +53,10 @@ export default function SlideTrack({ as: Tag = "div", className, pillClassName, 
     const right = (box.clientWidth - (r.right - b.left - box.clientLeft + box.scrollLeft)) / rem;
     const bottom = (box.clientHeight - (r.bottom - b.top - box.clientTop + box.scrollTop)) / rem;
     const centre = left + (r.width / rem) / 2;
+    // the pill flies a little past the target and must not leave the row (it would hang over the border at the first and the last item): the clip box is as big as the row's whole content, also when the row scrolls
+    const cw = `${(box.scrollWidth / rem).toFixed(3)}rem`, ch = `${(box.scrollHeight / rem).toFixed(3)}rem`;
+    if (box.style.getPropertyValue("--dsl-cw") !== cw) box.style.setProperty("--dsl-cw", cw);
+    if (box.style.getPropertyValue("--dsl-ch") !== ch) box.style.setProperty("--dsl-ch", ch);
     // nothing changed since the last time (the observers call once when they start looking): leave the pill alone, a slide in flight must not be cut
     const key = [left, top, right, bottom].map((n) => n.toFixed(3)).join("|");
     if (last.current.item === item && last.current.key === key) return;
@@ -90,7 +95,7 @@ export default function SlideTrack({ as: Tag = "div", className, pillClassName, 
   return (
     <Tag ref={track as React.Ref<never>} className={className ? `dsl-track ${className}` : "dsl-track"} {...rest}>
       <style href="dsp-slide-track" precedence="default">{SLIDE_CSS}</style>
-      <span ref={pill} className="dsl-pill" aria-hidden="true" />
+      <span className="dsl-clip" aria-hidden="true"><span ref={pill} className="dsl-pill" /></span>
       {children}
     </Tag>
   );
