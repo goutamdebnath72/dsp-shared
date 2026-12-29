@@ -7,7 +7,10 @@
 // In each app's next.config, inside `webpack: (config) => { ... }`:
 //     const { keepSharedFresh } = require("dsp-shared/webpackFresh");      // a .mjs config:  import webpackFresh from "dsp-shared/webpackFresh";  const { keepSharedFresh } = webpackFresh;
 //     keepSharedFresh(config);
-// It changes only `config.snapshot.managedPaths`, nothing else, and returns the same config.
+// It changes `config.snapshot.managedPaths` and, in a dev server only, `config.watchOptions.ignored` (below), nothing else, and returns the same config.
+//
+// SECOND JOB (my request, 2026-12-29: see a shared change in the dev server without commit and push): Next tells the dev server's file watcher to ignore EVERY node_modules folder, so a changed file of dsp-shared was never noticed until a restart.
+// The dev server now watches node_modules/dsp-shared too. sharedMirror.cjs keeps that folder a mirror of the working copy of dsp-shared, so every save there reaches the browser by hot reload.
 
 const SHARED = ["dsp-shared"];
 
@@ -17,9 +20,17 @@ function managedPathsExcept(names = SHARED) {
   return new RegExp(`^(.+?[\\\\/]node_modules[\\\\/])(?!(?:${skip})[\\\\/])`);
 }
 
+/** What the dev server's watcher ignores: .git, .next, and every node_modules EXCEPT the named packages (Next's own rule ignores all node_modules). */
+function ignoredExcept(names = SHARED) {
+  const keep = names.map((n) => n.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")).join("|");
+  return new RegExp(`[\\\\/](?:\\.git|\\.next)(?:[\\\\/]|$)|[\\\\/]node_modules[\\\\/](?!(?:${keep})(?:[\\\\/]|$))`);
+}
+
 function keepSharedFresh(config, names = SHARED) {
   config.snapshot = { ...config.snapshot, managedPaths: [managedPathsExcept(names)] };
+  // only a dev server watches; a production build has nothing to watch, so it is left exactly as it was
+  if (config.mode === "development") config.watchOptions = { ...config.watchOptions, ignored: ignoredExcept(names) };
   return config;
 }
 
-module.exports = { keepSharedFresh, managedPathsExcept };
+module.exports = { keepSharedFresh, managedPathsExcept, ignoredExcept };

@@ -3,7 +3,7 @@
 // The door as it is drawn: closed (only the glass card, nothing of the page), open (the page, no card), and the developer's question about where the code goes.
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { StepUpDoor, lookResult } from "./StepUpDoor";
+import { StepUpDoor, lookResult, askStepUpAhead, takeStepUpAhead } from "./StepUpDoor";
 
 let pass = 0, fail = 0;
 const ok = (name: string, c: boolean, d = "") => { if (c) pass++; else { fail++; console.log("FAIL", name, d); } };
@@ -34,5 +34,25 @@ ok("a good pass (or no code required) opens the page from any state", (["checkin
 ok("no answer, a passing fault or a rate limit leave the screen as it is; the refusals (not signed in, not authorised) send back with a message", lookResult("needed", { ok: false, status: 0 }) === "keep" && lookResult("needed", { ok: false, status: 429 }) === "keep" && lookResult("open", { ok: false, status: 500 }) === "keep" && lookResult("needed", { ok: false, status: 403 }) === "lock_error" && lookResult("open", { ok: false, status: 401 }) === "lock_error");
 ok("a first look that fails with a fault shows the send screen with its message (never stays on 'Checking')", lookResult("checking", { ok: false, status: 500 }) === "lock_error");
 
-console.log(`StepUpDoor selftest: ${pass} passed, ${fail} failed`);
-process.exit(fail ? 1 : 0);
+// ---- the head start for the first look (my request, 2026-12-29) ----
+const realFetch = globalThis.fetch;
+let asked = 0, goodReply = true;
+globalThis.fetch = (async () => { asked++; return goodReply ? new Response(JSON.stringify({ required: true, verified: false, choice: { asked: true } }), { status: 200 }) : new Response("{}", { status: 500 }); }) as typeof fetch;
+(async () => {
+  askStepUpAhead("/e", "s", 1000); askStepUpAhead("/e", "s", 5000);
+  ok("asking ahead twice within 20 seconds asks the server once", asked === 1);
+  const a = await takeStepUpAhead("/e", "s", 30_000);
+  ok("the answer asked ahead is handed over, with its body", !!a && a.ok && (a.body as { required?: boolean }).required === true);
+  ok("and only once: the second take finds nothing, so a later look asks the server itself", (await takeStepUpAhead("/e", "s", 30_000)) === null);
+  askStepUpAhead("/e", "s", 1000);
+  ok("an answer older than 60 seconds is thrown away", (await takeStepUpAhead("/e", "s", 1000 + 61_000)) === null);
+  askStepUpAhead("/e", "s", 100_000);
+  ok("after 20 seconds a new head start is asked for again", asked === 3);
+  await takeStepUpAhead("/e", "s", 100_000);
+  goodReply = false; askStepUpAhead("/e", "s", 200_000);
+  ok("an answer that was not good (a fault, a refusal) is never used", (await takeStepUpAhead("/e", "s", 200_000)) === null);
+  ok("the head start is per door: another scope does not take it", (askStepUpAhead("/e", "other", 300_000), (await takeStepUpAhead("/e", "s", 300_000)) === null));
+  globalThis.fetch = realFetch;
+  console.log(`StepUpDoor selftest: ${pass} passed, ${fail} failed`);
+  process.exit(fail ? 1 : 0);
+})();

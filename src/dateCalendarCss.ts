@@ -41,7 +41,7 @@ position:relative;display:block;width:${u(CALENDAR_CARD_WIDTH_U)};box-sizing:bor
 .dcal *{box-sizing:border-box}
 :where(.dcal button){font:inherit;color:inherit;margin:0;padding:0;border:0;background:none;cursor:pointer;outline:none;-webkit-appearance:none;appearance:none}
 .dcal button:focus-visible{outline:${u(2)} solid var(--dc-accent);outline-offset:${u(2)}}
-.dcal button:disabled{cursor:default}
+.dcal button:disabled{cursor:not-allowed}
 
 .dcal-card{position:relative;width:100%;padding:${u(37)} ${u(36)} ${u(38)};border-radius:${u(48)};background:linear-gradient(145deg,var(--dc-card-a),var(--dc-card-b));
 box-shadow:${u(-8)} ${u(-14)} ${u(24)} var(--dc-glow-near),${u(-18)} ${u(-26)} ${u(58)} var(--dc-glow),${u(11)} ${u(7)} ${u(18)} var(--dc-dark-near),${u(20)} ${u(16)} ${u(44)} var(--dc-dark)}
@@ -79,8 +79,13 @@ box-shadow:${u(-8)} ${u(-14)} ${u(24)} var(--dc-glow-near),${u(-18)} ${u(-26)} $
 .dcal-big{left:${u(-4)};top:${u(26)};font-size:${u(118.5)};font-weight:300;line-height:1;letter-spacing:${u(-3)};color:var(--dc-big);font-variant-numeric:lining-nums}
 .dcal-meta{right:${u(-1)};top:${u(61)};text-align:right}
 .dcal-meta b{display:block;font-size:${u(20.7)};font-weight:520;line-height:1.2;color:var(--dc-ink)}
-.dcal-meta .dcal-label{display:flex;justify-content:flex-end;margin:${u(2)} ${u(-5)} 0 auto;font-size:${u(14.5)};font-weight:420;line-height:1.2;color:var(--dc-soft)}
+.dcal-meta .dcal-label{display:flex;justify-content:flex-end;margin:${u(3)} ${u(-5)} 0 auto;font-size:${u(19)};font-weight:430;line-height:1.2;color:var(--dc-ink)}
 .dcal-label button{padding:${u(3)} ${u(5)};border-radius:${u(9)};cursor:pointer;transition:color .2s}
+.dcal-yearbtn{position:absolute;right:0;top:${u(16)}}
+/* with the year button under Today the day's name and the month go down a little, so the button does not crowd them */
+.dcal[data-year] .dcal-meta{top:${u(78)}}
+.dcal-yearbtn svg{width:${u(15)};height:${u(15)};margin-top:0}
+.dcal-label .dcal-lm{font-weight:580}
 .dcal-label .dcal-ly{margin-left:${u(-6)}}
 .dcal-label button:hover,.dcal-label button[aria-expanded='true']{color:var(--dc-ink)}
 .dcal-label button[aria-expanded='true']{color:var(--dc-accent)}
@@ -139,7 +144,7 @@ box-shadow:${u(-8)} ${u(-14)} ${u(24)} var(--dc-glow-near),${u(-18)} ${u(-26)} $
 .dcal-event-none{margin-left:${u(19)};font-size:${u(15)};color:var(--dc-soft)}
 .dcal-add{display:grid;place-items:center;width:${u(62)};height:${u(62)};border-radius:50%;color:var(--dc-accent);transition:box-shadow .2s}
 .dcal-foot[data-idle]{opacity:.5}
-.dcal-add[data-off]{opacity:.6;pointer-events:none}
+.dcal-add[data-off]{opacity:.6;cursor:not-allowed}
 .dcal-foot[data-idle] .dcal-add{opacity:1}
 .dcal-add:active{box-shadow:inset ${u(3)} ${u(3)} ${u(8)} var(--dc-in-dark),inset ${u(-3)} ${u(-3)} ${u(8)} var(--dc-in-glow)}
 .dcal-add svg{width:${u(20)};height:${u(20)}}

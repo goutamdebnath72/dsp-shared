@@ -38,6 +38,11 @@ Today it holds these files (the first five are rules and logic, the rest are the
 | `src/pressGate.ts`, `src/useSingleFlight.ts`, `src/Button.tsx` (`once`) | THE ONE-PRESS RULE: a button that creates or changes something (raise, file, save, reset, close, re-open, send) gets `once`; from the instant it is pressed it cannot be pressed again until its work has ended, however slow the network (a gate in memory, not a render, so a fast double click or click + Enter is refused on the spot). `<Button once onClick={() => job()}>` (the handler returns its promise); `useSingleFlight()` for a form's own submit. Not for the steps of a guided troubleshooting, nor for buttons that only open or switch something | IMS (incident page, Raise page); ESS and the intranet may adopt it |
 | `src/DropdownMenu.tsx`, `src/Dialog.tsx`, `src/Button.tsx`, `src/cn.ts` | the one dropdown menu, dialog and button (Radix underneath) and the one class joiner | the pieces above, IMS |
 
+## Seeing a change in the dev servers (no commit, no push)
+`npm run dev:site` (in dsp-ess) starts `src/sharedMirror.cjs --watch`: it copies this folder's `src` and `package.json` into `node_modules/dsp-shared` of the intranet, ESS and IMS, and again after every save here. The dev servers watch that folder (`src/webpackFresh.cjs`), so
+the change shows by hot reload within a second or two. `node_modules` is git-ignored in every app, so nothing of the mirror is ever committed, and there is nothing to switch back before a push. Without `dev:site`: `npm run mirror` here (keeps mirroring) or `npm run mirror:once`.
+Before the live apps should get the change: `npm run ship:status` here says in plain words whether dsp-shared is committed and pushed and whether each app's lock holds that commit.
+
 ## Changing something
 1. Edit the file **here** (and nowhere else).
 2. `npm test` (needs `npm install` once; it runs the name tests and the one-time-code tests).

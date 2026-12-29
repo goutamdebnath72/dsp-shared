@@ -1,0 +1,10 @@
+/* src/disabledCursor.css   (dsp-shared; imported by IMS, ESS and the intranet, right after thinScroll.css)
+   THE CURSOR OF AN INACTIVE CONTROL, FOR ALL THREE APPS (my request, 2026-12-29): whatever cannot be pressed right now (a disabled button, field, menu item, or anything marked aria-disabled) shows the "not allowed" cursor (the circle with a slash), so the reader sees at once that it is switched off.
+   One rule, written once here. It is plain (not in a layer), so it beats the Tailwind utilities such as cursor-pointer on the same control; a control must not say disabled:cursor-default any more. A control that is busy (loading) may still say cursor-wait, because that is a different message ("wait") and not "off".
+   An icon or text inside a switched-off control shows the same cursor. A disabled control must also never carry pointer-events:none, or the cursor could not show at all. */
+:is(button, input, select, textarea, optgroup, option, fieldset, a, [role="button"], [role="menuitem"], [role="option"], [role="tab"], [role="switch"], [role="checkbox"], [role="radio"]):is(:disabled, [aria-disabled="true"], [data-disabled]),
+:is(button, [role="button"], a, [role="menuitem"], [role="option"], [role="tab"]):is(:disabled, [aria-disabled="true"], [data-disabled]) *,
+fieldset:disabled *,
+label:has(> :is(input, select, textarea):disabled) {
+  cursor: not-allowed;
+}

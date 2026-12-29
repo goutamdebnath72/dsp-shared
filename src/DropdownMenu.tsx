@@ -63,7 +63,7 @@ export const DropdownMenuItem = React.forwardRef<
   <RadixDropdown.Item
     ref={ref}
     className={cn(
-      "flex cursor-pointer select-none items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-ink outline-none transition data-[disabled]:pointer-events-none data-[disabled]:opacity-40 data-[highlighted]:bg-primary-500/12 data-[highlighted]:text-primary-800 dark:data-[highlighted]:text-primary-200",
+      "flex cursor-pointer select-none items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-ink outline-none transition data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40 data-[highlighted]:bg-primary-500/12 data-[highlighted]:text-primary-800 dark:data-[highlighted]:text-primary-200",
       className
     )}
     {...props}

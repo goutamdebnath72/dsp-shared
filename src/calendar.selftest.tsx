@@ -117,5 +117,18 @@ ok("a key never stands after a spread in the calendar (React then complains abou
 ok("the lower part is dimmed and hidden from screen readers when the app passes neither events nor onAdd, and the + is switched off without onAdd", (() => { const h = renderToStaticMarkup(<DateCalendar onPick={noop} value="2026-12-18" today="2026-12-18" />); const h2 = renderToStaticMarkup(<DateCalendar onPick={noop} value="2026-12-18" today="2026-12-18" onAdd={() => {}} />); return /dcal-foot" data-idle="" aria-hidden="true"/.test(h) && /data-off=""/.test(h) && !/data-idle=""/.test(h2) && !/data-off=""/.test(h2); })());
 ok("the master font files are kept here, with their licence", ["geist-calendar.woff2", "geist-mono-calendar.woff2", "OFL.txt"].every((f) => { try { return readFileSync(new URL(`./fonts/geist/${f}`, import.meta.url)).length > 1000; } catch { return false; } }));
 
+ok("without onYear the card has no year button (the date boxes of all apps are as before); with it there is one, in the head under the Today button, named for the year shown", (() => {
+  const plain = renderToStaticMarkup(<DateCalendar value="2026-12-25" onPick={noop} today="2026-12-26" />);
+  const withYear = renderToStaticMarkup(<DateCalendar value="2026-12-25" onPick={noop} today="2026-12-26" onYear={noop} />);
+  const mark = 'class="dcal-round dcal-tool dcal-raise dcal-yearbtn"';
+  return !plain.includes(mark) && withYear.split(mark).length === 2 && /aria-label="Calendar of the whole year 2026"/.test(withYear) && withYear.indexOf(mark) > withYear.indexOf('class="dcal-head"') && withYear.indexOf(mark) < withYear.indexOf('class="dcal-trough') && /data-year/.test(withYear) && !/data-year/.test(plain.replace(/<style[\s\S]*?<\/style>/, ""));
+})());
+ok("an event's tone colours its dot and the bar of the line; an event without one keeps the accent of the card", (() => {
+  const h = renderToStaticMarkup(<DateCalendar value="2026-12-25" onPick={noop} today="2026-12-26" events={{ "2026-12-25": [{ time: "Festival", title: "Christmas Day", tone: "#3b82f6" }, { time: "Restricted", title: "Christmas Day", tone: "#9333ea" }], "2026-12-24": [{ time: "x", title: "y" }] }} />);
+  return /<i style="background:#3b82f6"><\/i><i style="background:#9333ea"><\/i>/.test(h) && /dcal-event-bar" style="background:#3b82f6"/.test(h) && /data-day="2026-12-24"[^>]*>.*?<b class="dcal-dots" aria-hidden="true"><i><\/i><\/b>/.test(h);
+})());
+ok("the year button is as big and as raised as the Today button (both 45 u round tools), 16 u under it, and the day's name makes room, in rem units only", /\.dcal-yearbtn\{position:absolute;right:0;top:\$\{u\(16\)\}\}/.test(readFileSync(new URL("./dateCalendarCss.ts", import.meta.url), "utf8")) && /dcal-round dcal-tool dcal-raise dcal-yearbtn/.test(readFileSync(new URL("./DateCalendar.tsx", import.meta.url), "utf8")));
+
+ok("the month and the year under the day's name are easy to read: dark ink, larger than before, the month heavier than the year", (() => { const css = readFileSync(new URL("./dateCalendarCss.ts", import.meta.url), "utf8"); const size = Number(css.match(/\.dcal-meta \.dcal-label\{[^\n]*font-size:\$\{u\(([\d.]+)\)\}/)?.[1]); return size >= 18 && /\.dcal-meta \.dcal-label\{[^\n]*color:var\(--dc-ink\)/.test(css) && /\.dcal-label \.dcal-lm\{font-weight:580\}/.test(css); })());
 console.log(`calendar selftest: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

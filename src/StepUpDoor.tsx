@@ -36,6 +36,35 @@ async function call(endpoint: string, payload: Json): Promise<{ ok: boolean; sta
   }
 }
 
+// A HEAD START for the first look (my request, 2026-12-29: the "Confirm it is you" page of the Holiday Manager came late). The first look asks the server "{ op: status }" and the door says "Checking" until it answers. A place that KNOWS the door is about to be needed (the "+" of the
+// People & Events calendar, for a person who may manage holidays) asks the same question a moment earlier with askStepUpAhead(); when the door then opens, its first look takes that answer instead of asking again, so the two e-mail choices are on screen at once. It is only a head start:
+//  - the answer is used ONCE, and only for the FIRST look of a door; the looks every 30 seconds always ask the server;
+//  - it is kept 60 seconds, then thrown away (a pass can run out, or be given in another window), and an answer that was not good (no network, refused) is never used: the door asks again;
+//  - it only reads the status. It never sends a code: that stays the person's own press of "Send me a code".
+const AHEAD_KEEP_MS = 60_000;
+const AHEAD_AGAIN_MS = 20_000;
+type Reply = { ok: boolean; status: number; body: Json };
+const ahead = new Map<string, { at: number; reply: Promise<Reply> }>();
+const aheadKey = (endpoint: string, scope: string) => `${endpoint}|${scope}`;
+
+/** Ask the door's status now, to have it ready for a door that is about to open. Does nothing when an answer less than 20 seconds old is already on its way or here. */
+export function askStepUpAhead(endpoint: string, scope: string, now: number = Date.now()): void {
+  const k = aheadKey(endpoint, scope);
+  const have = ahead.get(k);
+  if (have && now - have.at < AHEAD_AGAIN_MS) return;
+  ahead.set(k, { at: now, reply: call(endpoint, { op: "status", scope }) });
+}
+
+/** The answer asked ahead, once, if it is not older than 60 seconds and was good; otherwise nothing (and the door asks for itself). */
+export async function takeStepUpAhead(endpoint: string, scope: string, now: number = Date.now()): Promise<Reply | null> {
+  const k = aheadKey(endpoint, scope);
+  const have = ahead.get(k);
+  ahead.delete(k);
+  if (!have || now - have.at > AHEAD_KEEP_MS) return null;
+  const r = await have.reply;
+  return r.ok ? r : null;
+}
+
 export interface StepUpDoorProps {
   /** The app's route of the door (it answers { op: "status" | "send" | "verify" }) */
   endpoint: string;
@@ -86,6 +115,7 @@ export function StepUpDoor({ endpoint, scope, sendText, sendNote, keptMinutes = 
   const [message, setMessage] = useState<{ tone: "ok" | "warn" | "error"; text: string } | null>(null);
   const alive = useRef(true);
   const checking = useRef(false);
+  const firstLook = useRef(true); // only the first look may use an answer asked ahead
   const green = useRef(false); // the green card is showing: a look at the server must not close it before Continue
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
 
@@ -94,7 +124,9 @@ export function StepUpDoor({ endpoint, scope, sendText, sendNote, keptMinutes = 
 
   /** Asks the server whether the pass is still good; `passLeftSec` times the next closing exactly. Returns the seconds left (0 = closed). */
   const check = useCallback(async (): Promise<number> => {
-    const r = await call(endpoint, { op: "status", scope });
+    const first = firstLook.current;
+    firstLook.current = false;
+    const r = (first ? await takeStepUpAhead(endpoint, scope) : null) ?? (await call(endpoint, { op: "status", scope }));
     if (!alive.current) return 0;
     const look = lookResult(gateRef.current, { ok: r.ok, status: r.status, required: r.body.required, verified: r.body.verified });
     if (look === "keep") return -1; // leave things as they are: a code screen waiting for its digits stays

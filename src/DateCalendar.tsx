@@ -10,7 +10,11 @@
 // the arrow keys move between days (left/right a day, up/down a week, Page up/down a month, Home/End the ends of the week), Enter or Space picks. Today's number is bolder.
 // The "+" (and the line of the day) are in the picture as they are in the video; the "+" tells the app through onAdd and otherwise stays pressed-off (disabled, dimmed); when an app passes neither events nor onAdd the whole lower part stays in the picture but dimmed and hidden from screen readers (my request, 2026-12-28); the line shows the first of the events the app passes in (none: "Nothing planned"); one dot per event under a day, at most three.
 //
-// Props: value (yyyy-MM-dd or ""), onPick(day), min, max, events, onAdd(day), defaultView, today (for tests), label, className.
+// Added 2026-12-29 for the People & Events block of the intranet (my request): an event may carry a `tone` (a colour: its dot under the day and the bar of the line use it, so closed, festival and restricted holidays keep their three colours); `onNavigate(day)` tells the app
+// which month the card shows now (the app lists that month's events under the card and loads the year when it changes); `onYear(year)` puts ONE more round button on the card, small and raised like the arrows, a round button under the Today button, the same size, with a gap of 16 u between them (my request, 2026-12-29), and
+// calls the app with the year shown: the intranet opens its full-year calendar with it. Without `onYear` the card is exactly as before.
+//
+// Props: value (yyyy-MM-dd or ""), onPick(day), min, max, events, onAdd(day), onNavigate(day), onYear(year), defaultView, today (for tests), label, className.
 
 import * as React from "react";
 import { CALENDAR_CSS, GEO } from "./dateCalendarCss";
@@ -18,7 +22,7 @@ import {
   DAY_LETTERS, MONTH_NAMES, addDays, addMonths, clampDay, dayName, dayOfMonth, inRange, isYmd, monthAndYear, monthRows, mondayOf, rowOfDay, sameMonth, spokenDay, todayYmd, type Ymd,
 } from "./calendarDates";
 
-export interface CalendarEvent { time: string; title: string; note?: string }
+export interface CalendarEvent { time: string; title: string; note?: string; /** a CSS colour for this event's dot and bar; none: the accent of the card */ tone?: string }
 export type CalendarEvents = Record<string, CalendarEvent[]>;
 export type CalendarView = "week" | "month";
 
@@ -29,6 +33,10 @@ export interface DateCalendarProps {
   max?: string;
   events?: CalendarEvents;
   onAdd?: (day: Ymd) => void;
+  /** Called with the day the card is on whenever the month it shows changes (and once at the start). */
+  onNavigate?: (day: Ymd) => void;
+  /** Gives the card a small round year button (full-year calendar); called with the year the card shows. */
+  onYear?: (year: number) => void;
   defaultView?: CalendarView;
   /** Only for tests and pictures: the day that counts as today. */
   today?: Ymd;
@@ -78,6 +86,12 @@ const Sliders = () => (
 const Chevron = ({ dir }: { dir: "left" | "right" }) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={dir === "left" ? "M15 5l-7 7 7 7" : "M9 5l7 7-7 7"} /></svg>
 );
+/** Twelve small squares, three by four: the twelve months of a year. */
+const YearGrid = () => (
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    {[0, 1, 2, 3].flatMap((r) => [0, 1, 2].map((c) => <rect key={`${r}${c}`} x={3 + c * 6.4} y={2.6 + r * 5.2} width="4.4" height="3.4" rx="1" />))}
+  </svg>
+);
 const Plus = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
 );
@@ -87,7 +101,7 @@ const YEARS_FROM = 1900;
 const YEARS_TO = 2100;
 const reducedMotion = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
-export default function DateCalendar({ value = "", onPick, min, max, events, onAdd, defaultView = "week", today, label = "Calendar", className }: DateCalendarProps) {
+export default function DateCalendar({ value = "", onPick, min, max, events, onAdd, onNavigate, onYear, defaultView = "week", today, label = "Calendar", className }: DateCalendarProps) {
   const now = today && isYmd(today) ? today : todayYmd();
   const first = React.useMemo(() => clampDay(isYmd(value) ? value : now, min, max), []); // eslint-disable-line react-hooks/exhaustive-deps
   const [view, setView] = React.useState<CalendarView>(defaultView);
@@ -135,7 +149,7 @@ export default function DateCalendar({ value = "", onPick, min, max, events, onA
       <div className="dcal-layer dcal-event-in" key={`${n}${kind}`} {...(kind === "leave" ? { "data-leave": "", "aria-hidden": true } : kind === "enter" ? { "data-enter": "" } : {})}>
         {ev ? (
           <>
-            <i className="dcal-event-bar" />
+            <i className="dcal-event-bar" {...(ev.tone ? { style: { background: ev.tone } } : {})} />
             <span className="dcal-event-time">{ev.time}</span>
             <span className="dcal-event-title">{ev.title}</span>
             {ev.note && <span className="dcal-event-note">{ev.note}</span>}
@@ -171,6 +185,11 @@ export default function DateCalendar({ value = "", onPick, min, max, events, onA
   // a year chosen goes on to the months of that year (year, then month, then day)
   const chooseYear = (y: number) => { setSlow(false); setCursor(clampDay(addMonths(cursor, (y - Number(cursor.slice(0, 4))) * 12), min, max)); setPane("months"); };
   const cursorYear = Number(cursor.slice(0, 4));
+  // the app is told which month is shown (a new month only, not every day of it)
+  const onNavigateNow = React.useRef(onNavigate);
+  onNavigateNow.current = onNavigate;
+  const shownMonth = cursor.slice(0, 7);
+  React.useEffect(() => { onNavigateNow.current?.(cursor); }, [shownMonth]); // eslint-disable-line react-hooks/exhaustive-deps
   const firstYear = Math.min(isYmd(min) ? Number(min.slice(0, 4)) : YEARS_FROM, cursorYear);
   const lastYear = Math.max(isYmd(max) ? Number(max.slice(0, 4)) : YEARS_TO, cursorYear);
   const yearList = React.useMemo(() => Array.from({ length: lastYear - firstYear + 1 }, (_, i) => firstYear + i), [firstYear, lastYear]);
@@ -216,7 +235,7 @@ export default function DateCalendar({ value = "", onPick, min, max, events, onA
         const out = !sameMonth(day, cursor);
         const common = { className: "dcal-day", ...(out ? { "data-out": "" } : {}), ...(day === now ? { "data-today": "" } : {}) } as const;
         const n = dotsOf(day);
-        const dots = n > 0 && <b className="dcal-dots" aria-hidden="true">{Array.from({ length: n }, (_, i) => <i key={i} />)}</b>;
+        const dots = n > 0 && <b className="dcal-dots" aria-hidden="true">{Array.from({ length: n }, (_, i) => <i key={i} {...(events?.[day]?.[i]?.tone ? { style: { background: events[day][i].tone } } : {})} />)}</b>;
         if (ink) return <div key={day} {...common} aria-hidden="true"><span style={nudge(day)}>{dayOfMonth(day)}</span>{dots}</div>;
         return (
           <button type="button" key={day} {...common} data-day={day} tabIndex={day === cursor ? 0 : -1} disabled={!inRange(day, min, max)} onClick={() => pick(day)} aria-label={spokenDay(day) + (n ? `, ${events?.[day]?.length} ${events?.[day]?.length === 1 ? "event" : "events"}` : "")} aria-pressed={day === sel}>
@@ -233,7 +252,7 @@ export default function DateCalendar({ value = "", onPick, min, max, events, onA
   const inkTransform = `translate(calc(var(--dc-u) * ${-pill.x}), calc(var(--dc-u) * ${-pill.y}))`;
 
   return (
-    <div ref={root} className={className ? `dcal ${className}` : "dcal"} data-view={view} {...(slow ? { "data-slow": "" } : {})} {...(pane !== "days" ? { "data-pane": pane } : {})} role="group" aria-label={label} onKeyDown={onKeyDown}>
+    <div ref={root} className={className ? `dcal ${className}` : "dcal"} data-view={view} {...(onYear ? { "data-year": "" } : {})} {...(slow ? { "data-slow": "" } : {})} {...(pane !== "days" ? { "data-pane": pane } : {})} role="group" aria-label={label} onKeyDown={onKeyDown}>
       <style href="dsp-date-calendar" precedence="default">{CALENDAR_CSS}</style>
       <div className="dcal-card">
         <div className="dcal-top">
@@ -252,6 +271,7 @@ export default function DateCalendar({ value = "", onPick, min, max, events, onA
         <div className="dcal-head" aria-live="polite">
           {head.prev && headLayer(head.prev, "leave", head.changes - 1)}
           {headLayer(head.cur, head.changes ? "enter" : "still", head.changes)}
+          {onYear && <button type="button" className="dcal-round dcal-tool dcal-raise dcal-yearbtn" onClick={() => onYear(cursorYear)} aria-label={`Calendar of the whole year ${cursorYear}`} title={`Whole year ${cursorYear}`}><YearGrid /></button>}
         </div>
 
         <div className="dcal-trough dcal-sunk">

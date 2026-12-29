@@ -90,7 +90,7 @@
 .gotp-btn--track:not(.is-working):hover, .gotp-btn--track:not(.is-working):focus-visible { color: rgb(226 238 252 / 0.9) !important; }
 .gotp-link:hover { color: rgb(var(--gotp-a)) !important; }
 .gotp-btn:active:not(:disabled) { transform: scale(0.98); }
-.gotp-btn:disabled { cursor: default; }
+.gotp-btn:disabled { cursor: not-allowed; }
 .gotp-btn:focus-visible, .gotp-link:focus-visible { outline: 0.15rem solid rgb(var(--gotp-a) / 0.8); outline-offset: 0.15rem; }
 .gotp-btn--track { color: rgb(226 238 252 / 0.9); background: rgb(255 255 255 / 0.05); border: 1px solid rgb(255 255 255 / 0.09); box-shadow: none; }
 .gotp-btn--track.is-working { color: #04121f; }
@@ -108,7 +108,7 @@
 .gotp-foot b { color: #e6f1ff; font-variant-numeric: tabular-nums; }
 .gotp-foot__dim { opacity: 0.7; }
 .gotp-link { background: none; border: 0; padding: 0; font: inherit; font-weight: 700; color: rgb(var(--gotp-a)); cursor: pointer; text-decoration: underline; text-underline-offset: 0.2rem; }
-.gotp-link:disabled { opacity: 0.5; cursor: default; }
+.gotp-link:disabled { opacity: 0.5; cursor: not-allowed; }
 
 /* the green end: the tick box (also the centre of the finale) and the rings that spread from it */
 .gotp-well { position: relative; display: grid; place-items: center; width: 100%; height: 5.6rem; }

@@ -132,7 +132,7 @@ function SeriesArrow({ side, disabled, onClick }: { side: "left" | "right"; disa
       className={cn(
         "absolute top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-white/20 text-white shadow-lg ring-1 ring-white/50 backdrop-blur transition focus:outline-none focus-visible:ring-2 focus-visible:ring-white",
         side === "left" ? "left-3" : "right-3",
-        disabled ? "cursor-default opacity-30" : "cursor-pointer hover:bg-white/35",
+        disabled ? "cursor-not-allowed opacity-30" : "cursor-pointer hover:bg-white/35",
       )}
     >
       <Icon className="size-7" strokeWidth={2.5} />
