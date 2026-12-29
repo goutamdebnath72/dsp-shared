@@ -31,6 +31,8 @@ export interface UploadPillProps {
   id?: string;
   /** Where the pill stands in the room it is given: in the middle (default) or at the start. */
   align?: "center" | "start";
+  /** "app" (default): the colours of the apps, light and dark. "video": the cream pill and thick white ring exactly as in the video (the replay of the video uses it). */
+  look?: "app" | "video";
   className?: string;
   "aria-label"?: string;
   /** For tests and the comparison with the video: receives the stage that draws and moves the pill. */
@@ -44,7 +46,7 @@ export interface UploadPillProps {
 
 const kindOf = (f: File): string => (/\.pdf$/i.test(f.name) || f.type === "application/pdf" ? "PDF" : (f.name.split(".").pop() ?? "FILE").slice(0, 4).toUpperCase());
 
-export default function UploadPill({ onFiles, accept, multiple, disabled, idleLabel = "Drop file to upload", overLabel = "Release to upload", doneLabel = "Uploaded", holdMs = 2600, minSendMs = 1200, id, align = "center", className, "aria-label": ariaLabel, stageRef, manual, sampleName, children }: UploadPillProps) {
+export default function UploadPill({ onFiles, accept, multiple, disabled, idleLabel = "Drop file to upload", overLabel = "Release to upload", doneLabel = "Uploaded", holdMs = 2600, minSendMs = 1200, id, align = "center", look = "app", className, "aria-label": ariaLabel, stageRef, manual, sampleName, children }: UploadPillProps) {
   const uid = React.useId().replace(/[^a-zA-Z0-9]/g, "");
   const input = React.useRef<HTMLInputElement>(null);
   const zone = React.useRef<HTMLDivElement>(null);
@@ -141,7 +143,7 @@ export default function UploadPill({ onFiles, accept, multiple, disabled, idleLa
   const arrow = "M12 13v8 M8 17l4-4 4 4";
   const tx = (k: string) => `${uid}-${k}`;
   return (
-    <div ref={zone} className={className ? `dup-zone ${className}` : "dup-zone"} onDragOver={onOver} onDragEnter={onOver} onDragLeave={onLeave} onDrop={onDrop} data-phase={phase} data-align={align}>
+    <div ref={zone} className={className ? `dup-zone ${className}` : "dup-zone"} onDragOver={onOver} onDragEnter={onOver} onDragLeave={onLeave} onDrop={onDrop} data-phase={phase} data-align={align} data-look={look}>
       <style href="dsp-upload-pill" precedence="default">{UPLOAD_PILL_CSS}</style>
       <button
         type="button"

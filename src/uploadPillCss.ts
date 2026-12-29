@@ -15,11 +15,11 @@ export const UPLOAD_PILL_CSS = `
 @font-face{font-family:"DSP Inter";font-style:normal;font-weight:600;font-display:swap;src:url("${UPLOAD_FONT_FILE}") format("woff2")}
 .dup-zone{
   --dup-u:var(--dup-unit,min(${UPLOAD_UNIT_REM}rem,calc((100vw - 2rem) / 340)));
-  --dup-ring:#fffbfb;--dup-fill:#e9e8e3;--dup-fill-over:#ddece1;--dup-ink:#14130e;--dup-ink-over:#0a140d;
-  --dup-dash:#5d7268;--dup-green:#128546;--dup-on-green:#f2fff6;--dup-pct:#5e5b58;--dup-pct-warm:#a3822f;--dup-pct-green:#1b7a45;
-  --dup-page:#ffffff;--dup-page-line:#d6d4d1;--dup-badge:#cf2a24;--dup-badge-on:#ffffff;--dup-ghost-badge:#d98c88;
-  --dup-shadow:rgba(60,40,40,.07);--dup-edge:rgba(60,40,40,.07);--dup-bubble-hi:#dcf7ea;--dup-bubble-lo:#b4d9c6;--dup-bubble-edge:#8aa496;
-  --dup-red:#c4372c;--dup-red-fill:#f2dedb;--dup-slim:1;
+  --dup-ring:#2a88f2;--dup-fill:#d9e9ff;--dup-fill-over:#d3f4e2;--dup-ink:#0b1f3a;--dup-ink-over:#053b25;
+  --dup-dash:#14935f;--dup-green:#14a05a;--dup-on-green:#f2fff6;--dup-pct:#5d7391;--dup-pct-warm:#b98310;--dup-pct-green:#16864a;
+  --dup-page:#ffffff;--dup-page-line:#a9bdd6;--dup-badge:#e23a32;--dup-badge-on:#ffffff;--dup-ghost-badge:#e5827d;
+  --dup-shadow:rgba(42,136,242,.42);--dup-edge:rgba(42,136,242,.5);--dup-bubble-hi:#c9f4de;--dup-bubble-lo:#6fcf9f;--dup-bubble-edge:#5fae88;
+  --dup-red:#c4372c;--dup-red-fill:#fbe0dd;--dup-slim:0.4;
   position:relative;display:block;width:calc(var(--dup-u) * ${UPLOAD_PILL_WIDTH_U});max-width:100%;margin-inline:auto;
   padding:calc(var(--dup-u) * 56) 0 calc(var(--dup-u) * 24);
   font-family:"DSP Inter",var(--font-heading,system-ui),system-ui,sans-serif;font-weight:600;
@@ -31,6 +31,15 @@ export const UPLOAD_PILL_CSS = `
   --dup-page:#ffffff;--dup-page-line:#c3d2e6;--dup-badge:#e23a32;--dup-badge-on:#ffffff;--dup-ghost-badge:#e5827d;
   --dup-shadow:rgba(56,189,248,.5);--dup-edge:rgba(86,194,255,.55);--dup-bubble-hi:#b9f0d3;--dup-bubble-lo:#5cc794;--dup-bubble-edge:#d7f7e6;
   --dup-red:#ff9b91;--dup-red-fill:#4a1f26;--dup-slim:0.4;
+}
+/* the look of the video itself (cream pill, thick white ring): only the replay of the video asks for it */
+.dup-zone[data-look='video'],[data-theme='dark'] .dup-zone[data-look='video']{
+  --dup-ring:#fffbfb;--dup-fill:#e9e8e3;--dup-fill-over:#ddece1;--dup-ink:#14130e;--dup-ink-over:#0a140d;
+  --dup-dash:#5d7268;--dup-green:#128546;--dup-on-green:#f2fff6;--dup-pct:#5e5b58;--dup-pct-warm:#a3822f;--dup-pct-green:#1b7a45;
+  --dup-page:#ffffff;--dup-page-line:#d6d4d1;--dup-badge:#cf2a24;--dup-badge-on:#ffffff;--dup-ghost-badge:#d98c88;
+  --dup-shadow:rgba(60,40,40,.07);--dup-edge:rgba(60,40,40,.07);--dup-bubble-hi:#dcf7ea;--dup-bubble-lo:#b4d9c6;--dup-bubble-edge:#8aa496;
+  --dup-red:#c4372c;--dup-red-fill:#f2dedb;
+  --dup-slim:1;
 }
 .dup{position:relative;width:calc(var(--dup-u) * ${UPLOAD_PILL_WIDTH_U});height:calc(var(--dup-u) * 92);max-width:100%;display:block;margin:0;padding:0;border:0;background:none;font:inherit;color:inherit;cursor:pointer;outline:none;text-align:left}
 .dup[disabled]{cursor:not-allowed;opacity:.5}

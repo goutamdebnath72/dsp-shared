@@ -102,7 +102,7 @@ export default function UploadPillReplay({ loop = true, holdMs = 1800, still, ha
   }, [seek, handle, still, loop, holdMs]);
 
   return (
-    <UploadPill manual stageRef={stageRef} sampleName={fileName} onFiles={() => undefined} aria-label="Upload animation">
+    <UploadPill look="video" manual stageRef={stageRef} sampleName={fileName} onFiles={() => undefined} aria-label="Upload animation">
       <g ref={handRef} style={{ opacity: 0 }}>
         <g transform="scale(1.08)" fill="#fff" stroke="#111" strokeWidth="1.05" strokeLinejoin="round" strokeLinecap="round">
           <path d="M-5.6 -.6C-6.3 -2.2 -5.2 -3.2 -4.2 -2.4V-4.2C-4.2 -5.4 -2.5 -5.4 -2.3 -4.2C-2.1 -5.7 .1 -5.7 .3 -4.3C.6 -5.4 2.6 -5.2 2.7 -3.9C3.3 -4.7 5.2 -4.3 5.2 -2.9V1.6C5.2 4.8 2.9 6.2 0 6.2C-3 6.2 -4.6 4.7 -5.6 1.9Z" />
