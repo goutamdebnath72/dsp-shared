@@ -53,6 +53,12 @@ export function fitName(name: string, max = NAME_MAX): string {
   return name.slice(0, Math.max(1, max - ext.length - 1)).trimEnd() + "…" + ext;
 }
 
+/** The room the two first lines ("Drop … here", "Release to …") have in the pill, in pill units (u): they start 59 u right of the middle and must stop 24 u short of the round end (the same gap they have after the icon's divider). A line the app gave that is longer is drawn smaller to fit, never up to the border (my request, 2026-12-29: "Drop holiday file here" touched the round end). */
+export const LABEL_ROOM_U = 202;
+export function labelFit(widthU: number): number {
+  return widthU > LABEL_ROOM_U ? Math.max(0.5, LABEL_ROOM_U / widthU) : 1;
+}
+
 const kindOf = (f: File): string => (/\.pdf$/i.test(f.name) || f.type === "application/pdf" ? "PDF" : (f.name.split(".").pop() ?? "FILE").slice(0, 4).toUpperCase());
 
 export default function UploadPill({ onFiles, accept, multiple, disabled, idleLabel = "Drop file to upload", overLabel = "Release to upload", doneLabel = "Uploaded", holdMs = 700, minSendMs = 1200, id, align = "center", look = "app", className, "aria-label": ariaLabel, stageRef, manual, sampleName, children }: UploadPillProps) {
@@ -60,6 +66,7 @@ export default function UploadPill({ onFiles, accept, multiple, disabled, idleLa
   const input = React.useRef<HTMLInputElement>(null);
   const zone = React.useRef<HTMLDivElement>(null);
   const svg = React.useRef<SVGSVGElement>(null);
+  const pill = React.useRef<HTMLButtonElement>(null);
   const stage = React.useRef<Stage | null>(null);
   const [phase, setPhase] = React.useState<UploadPhase>("idle");
   const [status, setStatus] = React.useState("");
@@ -86,6 +93,29 @@ export default function UploadPill({ onFiles, accept, multiple, disabled, idleLa
     s.draw();
     return () => { s.stop(); stage.current = null; if (stageRef) stageRef.current = null; if (resetTimer.current) clearTimeout(resetTimer.current); };
   }, [uid, stageRef, manual]);
+
+  // the two first lines are made to fit the pill (labelFit): measured at their natural size, in pill units, once the page's fonts are in, and again when the words change
+  React.useLayoutEffect(() => {
+    const b = pill.current;
+    if (!b) return;
+    const fit = () => {
+      const u = b.getBoundingClientRect().width / 334;
+      if (!(u > 0)) return;
+      b.querySelectorAll<HTMLElement>(".dup-t[data-k='hint']").forEach((el) => {
+        const width = () => el.getBoundingClientRect().width / u;
+        el.style.setProperty("--dup-fit", "1");
+        let f = labelFit(width());
+        el.style.setProperty("--dup-fit", String(f));
+        // the glyphs do not shrink exactly in step with the size: one correction from what is really drawn
+        const now = width();
+        if (now > LABEL_ROOM_U) { f = Math.max(0.5, f * (LABEL_ROOM_U / now)); el.style.setProperty("--dup-fit", String(f)); }
+      });
+    };
+    fit();
+    let live = true;
+    void document.fonts?.ready.then(() => { if (live) fit(); });
+    return () => { live = false; };
+  }, [idleLabel, overLabel]);
 
   const latest = React.useRef({ onFiles, minSendMs, holdMs, doneLabel });
   latest.current = { onFiles, minSendMs, holdMs, doneLabel };
@@ -157,6 +187,7 @@ export default function UploadPill({ onFiles, accept, multiple, disabled, idleLa
       <button
         type="button"
         id={id}
+        ref={pill}
         className="dup"
         disabled={disabled}
         aria-label={ariaLabel ?? (phase === "taking" ? `Uploading ${shown.name}` : `${idleLabel}. Press to choose a file.`)}

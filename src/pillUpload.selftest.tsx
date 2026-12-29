@@ -5,7 +5,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import UploadPill from "./UploadPill";
+import UploadPill, { LABEL_ROOM_U, labelFit } from "./UploadPill";
 import { UPLOAD_FONT_FILE, UPLOAD_PILL_CSS } from "./uploadPillCss";
 import { BUBBLE_COUNT, bubbleAt } from "./uploadPillBubbles";
 import { EASE, Motion, curve } from "./uploadPillMotion";
@@ -98,6 +98,14 @@ ok("a quick job: the percentage is gone at the end and the word Uploaded shows",
 stage.settle(); stage.at(60 + 4001);
 ok("settle: the plain open pill again, idle word showing, no percentage, no green", stand("a").style.opacity === "1" && stand("p").style.opacity === "0" && stand("green").style.opacity === "0" && stand("d").style.opacity !== "1" || stand("d").style.visibility === "hidden");
 stage.stop();
+
+
+// a first line that is longer than the room is drawn smaller, never up to the round end (my request, 2026-12-29: "Drop holiday file here" touched the border)
+ok("a line that fits is left at its size", labelFit(187) === 1 && labelFit(LABEL_ROOM_U) === 1);
+ok("a longer line is made to fit the room (and not smaller than half)", Math.abs(labelFit(220) * 220 - LABEL_ROOM_U) < 0.01 && labelFit(2000) === 0.5);
+ok("the room keeps the same gap at the round end as after the icon's divider (59 u start, 24 u clear)", LABEL_ROOM_U === 167 - 24 + 59);
+ok("the pill's first lines take their size from the fit", /\.dup-t\[data-k='hint'\]\{font-size:calc\(var\(--dup-u\) \* 24\.7 \* var\(--dup-fit,1\)\)/.test(UPLOAD_PILL_CSS));
+ok("the fit is measured in the pill (a layout effect on the button)", /useLayoutEffect/.test(readFileSync(new URL("./UploadPill.tsx", import.meta.url), "utf8")) && /--dup-fit/.test(readFileSync(new URL("./UploadPill.tsx", import.meta.url), "utf8")));
 
 console.log(`upload pill: ${pass} passed, ${fail} failed`);
 if (fail) process.exit(1);
