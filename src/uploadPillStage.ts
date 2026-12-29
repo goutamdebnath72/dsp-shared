@@ -6,7 +6,7 @@
 
 import { CAPSULE_HALF_H, CAPSULE_HALF_W, outlines, pathOf, type PillShape } from "./uploadPillShape";
 import { EASE, Motion, between, mix } from "./uploadPillMotion";
-import { BUBBLE_COUNT, bubbleAt } from "./uploadPillBubbles";
+import { BUBBLE_COUNT, BUBBLE_END, bubbleAt } from "./uploadPillBubbles";
 
 /** Every number that moves, with its value at rest. u = pixels of the video; the pill's centre is (0, 0). */
 export const REST = {
@@ -59,6 +59,8 @@ export const END_TICK_SCALE: [number, number][] = [[44, 1.75], [45, 1.6], [46, 1
 export const END_WORD_X = (e: number): number => -20 + 13.3 * (e - 50);
 export const END_WORD_FROM = 49;
 export const END_BUBBLES_FROM = 66;
+/** The `end` pose runs on until the last bubble has faded out (the video itself stops at frame 85 of it; the bubbles go on rising and fade, my request 2026-12-29). */
+export const END_FRAMES = END_BUBBLES_FROM + BUBBLE_END + 2;
 /** `delta` = half of how much wider (or narrower) the word is than "Uploaded" is in the video: the finished pill follows the word. */
 export const halfOf = (v: Pose, delta = 0): number => (v.end >= 43 ? mix(v.half, table(END_HALF, v.end) + delta * between(v.end, 44, 58), v.close) : v.half);
 /** The word "Uploaded" as wide as it is in the video, in u (measured in the browser). */
@@ -99,7 +101,8 @@ export interface Stage {
   drop(from: { x: number; y: number; rot?: number; scale?: number } | null): void;
   begin(): void;
   report(f: number): void;
-  complete(minCrossMs: number): void;
+  /** Returns how many ms from now until everything has finished (the last bubble gone). */
+  complete(minCrossMs: number): number;
   fail(): void;
   reset(): void;
   /** At once, without any movement: every number back to rest (the pill is plain and open again). Used when a new file comes while the last result is still shown. */
@@ -310,8 +313,9 @@ export function createStage(parts: StageParts, opts: { calm?: boolean; manual?: 
         [14 * F, "glyphOp", 1, 0], [14 * F, "cloud", 0, 0], [14 * F, "pct", 0, 130],
         [16 * F, "glyphX", 0, 170, EASE.out], [16 * F, "glyphScale", 1.75, 170, EASE.out],
         [24 * F, "arrow", 0, 133], [28 * F, "cloudShape", 0, 133], [32 * F, "tick", 1, 133],
-        [-0.5 * F, "end", 90, 90 * F, EASE.linear],
+        [-0.5 * F, "end", END_FRAMES, END_FRAMES * F, EASE.linear],
       ], T);
+      return T + (END_FRAMES - 0.5) * F;
     },
     fail() {
       if (autoTimer) clearTimeout(autoTimer);

@@ -24,7 +24,7 @@ export interface UploadPillProps {
   overLabel?: string;
   /** The word after the tick when it is finished. */
   doneLabel?: string;
-  /** How long "Uploaded" stays before the pill opens again (ms); 0 = it stays until the next file. */
+  /** How long "Uploaded" stays on after the last bubble has faded out, before the pill opens again (ms); 0 = it stays until the next file. */
   holdMs?: number;
   /** The tile always takes at least this long to cross (ms), so a very quick job still reads as one. */
   minSendMs?: number;
@@ -46,7 +46,7 @@ export interface UploadPillProps {
 
 const kindOf = (f: File): string => (/\.pdf$/i.test(f.name) || f.type === "application/pdf" ? "PDF" : (f.name.split(".").pop() ?? "FILE").slice(0, 4).toUpperCase());
 
-export default function UploadPill({ onFiles, accept, multiple, disabled, idleLabel = "Drop file to upload", overLabel = "Release to upload", doneLabel = "Uploaded", holdMs = 2600, minSendMs = 1200, id, align = "center", look = "app", className, "aria-label": ariaLabel, stageRef, manual, sampleName, children }: UploadPillProps) {
+export default function UploadPill({ onFiles, accept, multiple, disabled, idleLabel = "Drop file to upload", overLabel = "Release to upload", doneLabel = "Uploaded", holdMs = 700, minSendMs = 1200, id, align = "center", look = "app", className, "aria-label": ariaLabel, stageRef, manual, sampleName, children }: UploadPillProps) {
   const uid = React.useId().replace(/[^a-zA-Z0-9]/g, "");
   const input = React.useRef<HTMLInputElement>(null);
   const zone = React.useRef<HTMLDivElement>(null);
@@ -99,11 +99,11 @@ export default function UploadPill({ onFiles, accept, multiple, disabled, idleLa
       .then(() => latest.current.onFiles(picked, progress))
       .then(
         () => {
-          s.complete(latest.current.minSendMs);
+          const finishesIn = s.complete(latest.current.minSendMs);
           setStatus(`${name}: ${latest.current.doneLabel}`);
           setPhase("done");
           busy.current = false;
-          if (latest.current.holdMs > 0) resetTimer.current = setTimeout(() => { s.reset(); setPhase("idle"); setStatus(""); }, latest.current.minSendMs + 700 + 2000 + latest.current.holdMs);
+          if (latest.current.holdMs > 0) resetTimer.current = setTimeout(() => { s.reset(); setPhase("idle"); setStatus(""); }, finishesIn + latest.current.holdMs);
         },
         (e: unknown) => {
           const msg = e instanceof Error && e.message ? e.message : "Could not upload";
