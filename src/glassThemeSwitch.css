@@ -130,10 +130,7 @@ html.theme-fade .lgsw * {
   transform: translateX(0);
 }
 
-.lgsw:hover .lgsw-lens {
-  translate: 0 calc(var(--lgsw-u) * -0.03);
-}
-
+/* no lift on hover (my request, 2026-12-29): it raised the lens a little and bent the glass */
 .lgsw:active .lgsw-lens {
   scale: 0.97;
 }

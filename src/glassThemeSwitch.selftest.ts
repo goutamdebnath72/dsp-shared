@@ -49,6 +49,7 @@ ok("ThemeToggle shows the glass switch on odd and the pixel switch on even dates
 
 // ---- the css ----
 ok("the page's colour-only fade does not replace the switch's own transitions", /html\.theme-fade \.lgsw,\s*html\.theme-fade \.lgsw \*\s*\{\s*transition:\s*var\(--lgsw-tr\)\s*!important/.test(code));
+ok("the switch does not lift on hover (it distorted the glass)", !/\.lgsw:hover/.test(css) && !/\.pxsw:hover/.test(read("./pixelThemeSwitch.css")));
 ok("the look follows the page's data-theme", code.includes("[data-theme='light'] .lgsw-lens") && code.includes("[data-theme='light'] .lgsw-track"));
 ok("every size comes from one unit", /--lgsw-u:\s*2\.8rem/.test(code) && /\.lgsw-sm\s*\{\s*--lgsw-u:/.test(code));
 ok("no fixed px size (a 1px hairline is fine)", !/(?<![\w.-])(?!1px)\d+(\.\d+)?px/.test(code));

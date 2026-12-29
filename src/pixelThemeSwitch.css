@@ -87,10 +87,7 @@ html.theme-fade .pxsw * {
   transform: translateX(var(--pxsw-slide));
 }
 
-.pxsw:hover .pxsw-knob {
-  translate: 0 calc(var(--pxsw-u) * -0.06);
-}
-
+/* no lift on hover (my request, 2026-12-29): it raised the knob a little and distorted the switch */
 /* surfaces, glows and rings are stacked layers that cross-fade, because a gradient cannot be animated into another */
 .pxsw-face,
 .pxsw-halo,
