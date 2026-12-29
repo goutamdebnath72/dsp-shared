@@ -66,9 +66,9 @@ export class Motion<K extends string = string> {
     this.begin(key, to, ms, ease, this.clock);
   }
 
-  private begin(key: K, to: number, ms: number, ease: Ease, start: number): void {
-    // a later move of the same number replaces an earlier one that has not started yet
-    this.pending = this.pending.filter((p) => !(p.key === key && p.at >= start));
+  private begin(key: K, to: number, ms: number, ease: Ease, start: number, replace = true): void {
+    // a move asked for now replaces later ones of the same number that are still waiting; a waiting move that merely falls due must NOT wipe the later ones (a quick job asks for "the percentage goes away" before "the percentage comes" has fallen due)
+    if (replace) this.pending = this.pending.filter((p) => !(p.key === key && p.at >= start));
     if (ms <= 0) { this.tracks.delete(key); this.values[key] = to; return; }
     this.tracks.set(key, { from: this.values[key], to, start, dur: ms, ease });
   }
@@ -87,7 +87,7 @@ export class Motion<K extends string = string> {
     if (this.pending.length) {
       const due = this.pending.filter((p) => p.at <= now).sort((a, b) => a.at - b.at);
       this.pending = this.pending.filter((p) => p.at > now);
-      for (const p of due) this.begin(p.key, p.to, p.dur, p.ease, p.at);
+      for (const p of due) this.begin(p.key, p.to, p.dur, p.ease, p.at, false);
     }
     for (const [key, t] of this.tracks) {
       const x = (now - t.start) / t.dur;

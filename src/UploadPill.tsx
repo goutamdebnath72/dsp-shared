@@ -55,6 +55,16 @@ export default function UploadPill({ onFiles, accept, multiple, disabled, idleLa
   const [shown, setShown] = React.useState({ name: sampleName ?? "", kind: "PDF" });
   const resetTimer = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const busy = React.useRef(false);
+  const phaseNow = React.useRef<UploadPhase>("idle");
+  phaseNow.current = phase;
+  // the last result ("Uploaded", or the red reason) is still on show when the next file comes: the pill goes plain at once, never half-way between two states
+  const clearResult = () => {
+    if (phaseNow.current !== "done" && phaseNow.current !== "failed") return;
+    if (resetTimer.current) clearTimeout(resetTimer.current);
+    stage.current?.settle();
+    phaseNow.current = "idle";
+    setStatus("");
+  };
 
   React.useEffect(() => {
     if (!zone.current || !svg.current) return;
@@ -73,6 +83,7 @@ export default function UploadPill({ onFiles, accept, multiple, disabled, idleLa
     const s = stage.current;
     if (!s || !files.length || disabled || busy.current) return;
     busy.current = true;
+    clearResult();
     if (resetTimer.current) clearTimeout(resetTimer.current);
     const picked = multiple ? files : files.slice(0, 1);
     const name = picked.length > 1 ? `${picked.length} files` : picked[0].name;
@@ -109,6 +120,7 @@ export default function UploadPill({ onFiles, accept, multiple, disabled, idleLa
   const onOver = (e: React.DragEvent) => {
     if (disabled || busy.current || !hasFiles(e)) return;
     e.preventDefault();
+    clearResult();
     const r = zoneBox();
     if (r && stage.current) { stage.current.over((e.clientX - (r.left + r.width / 2)) / unit(r)); }
     setPhase((p) => (p === "over" ? p : "over"));

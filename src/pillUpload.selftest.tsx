@@ -56,7 +56,7 @@ ok("what is drawn over the pill (the replay's hand) is drawn in the same units",
 // ---- the look
 ok("no px size at all but the 1 px hairline of the hidden status line (the one-scale rule)", !/(?<![\d.])(?!1px)\d+(\.\d+)?px/.test(UPLOAD_PILL_CSS.replace(/1px/g, "")), "px in the css");
 ok("the typeface is Inter 600 from the app's own folder, and the master file is in dsp-shared", UPLOAD_FONT_FILE === "/fonts/inter/inter-latin-600-normal.woff2" && existsSync(new URL("./fonts/inter/inter-latin-600-normal.woff2", import.meta.url)) && existsSync(new URL("./fonts/inter/OFL.txt", import.meta.url)) && !/https?:\/\//.test(UPLOAD_PILL_CSS));
-ok("the dark page has its own colours", /\[data-theme='dark'\] \.dup-zone\{/.test(UPLOAD_PILL_CSS) && /--dup-ring:#3b403e/.test(UPLOAD_PILL_CSS));
+ok("the dark page has its own colours", /\[data-theme='dark'\] \.dup-zone\{/.test(UPLOAD_PILL_CSS) && /--dup-ring:#f6faff/.test(UPLOAD_PILL_CSS));
 ok("a reduced-motion setting is read by the pill", /prefers-reduced-motion/.test(UPLOAD_PILL_CSS) && /prefers-reduced-motion: reduce/.test(read("./UploadPill.tsx")));
 ok("the replay plays the real pill (no second drawing): it only imports UploadPill and drives its stage", /import UploadPill from "\.\/UploadPill"/.test(read("./UploadPillReplay.tsx")) && /s\.drop\(/.test(read("./UploadPillReplay.tsx")) && /s\.complete\(/.test(read("./UploadPillReplay.tsx")) && !/<path d="M-29\.5/.test(read("./UploadPillReplay.tsx")));
 
@@ -84,6 +84,12 @@ ok("the finished outline is the narrow one", (() => { const d = stand("ring").at
 ok("and the bubbles are out", Array.from({ length: BUBBLE_COUNT }, (_, i) => stand(`bub${i}`)).some((b) => b.attrs.opacity !== undefined && b.attrs.opacity !== "0"));
 stage.rewind(); stage.setClock(() => 0); stage.drop(null); stage.begin(); stage.at(F * 40); stage.setClock(() => F * 40); stage.fail(); stage.at(F * 40 + 2000);
 ok("when the job fails the pill turns red, shows the reason and gives the cloud back", stand("n").style.color === "var(--dup-red)" && stand("n").style.opacity === "1" && stand("iconsdark").style.opacity === "1");
+// a QUICK job (the figure and the "done" come at once, before the tile has even started to travel): the percentage must still go away at the end, and the green must still arrive
+stage.rewind(); stage.setClock(() => 0); stage.drop({ x: -154, y: -92, rot: -3, scale: 1 }); stage.begin(); stage.setClock(() => 60); stage.report(1); stage.complete(1200); stage.at(60 + 4000);
+ok("a quick job: the percentage is gone at the end and the word Uploaded shows", stand("p").style.opacity === "0" && stand("d").style.opacity === "1");
+// a new file while "Uploaded" still shows: settle puts the pill back to plain rest at once
+stage.settle(); stage.at(60 + 4001);
+ok("settle: the plain open pill again, idle word showing, no percentage, no green", stand("a").style.opacity === "1" && stand("p").style.opacity === "0" && stand("green").style.opacity === "0" && stand("d").style.opacity !== "1" || stand("d").style.visibility === "hidden");
 stage.stop();
 
 console.log(`upload pill: ${pass} passed, ${fail} failed`);

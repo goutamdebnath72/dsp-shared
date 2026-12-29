@@ -102,6 +102,8 @@ export interface Stage {
   complete(minCrossMs: number): void;
   fail(): void;
   reset(): void;
+  /** At once, without any movement: every number back to rest (the pill is plain and open again). Used when a new file comes while the last result is still shown. */
+  settle(): void;
   stop(): void;
   /** Move the clock to `ms` and draw (tests and the comparison with the video). */
   at(ms: number): void;
@@ -311,6 +313,13 @@ export function createStage(parts: StageParts, opts: { calm?: boolean; manual?: 
       if (autoTimer) clearTimeout(autoTimer);
       motion.step(read()); motion.cancel("p");
       play([[0, "fail", 1, 250], [0, "bulb", 0, 220], [0, "pct", 0, 150], [0, "name", 1, 200], [150, "cloud", 1, 250], [0, "fileOp", 0, 150], [60, "gap", 1, 230, EASE.out], [0, "travel", 0, 0]]);
+    },
+    settle() {
+      if (autoTimer) clearTimeout(autoTimer);
+      motion.step(read()); motion.stop();
+      for (const [k, v] of Object.entries(REST) as [PoseKey, number][]) if (k !== "dashRun") motion.set(k, v);
+      reported = false;
+      kick();
     },
     reset() {
       if (autoTimer) clearTimeout(autoTimer);
