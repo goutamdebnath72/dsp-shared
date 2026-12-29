@@ -126,6 +126,7 @@ export function createStage(parts: StageParts, opts: { calm?: boolean; manual?: 
     a: t("a"), b: t("b"), n: t("n"), p: t("p"), d: t("d"),
   };
   const view = zone.ownerDocument.defaultView;
+  const slimOf = (): number => { const n = parseFloat(view?.getComputedStyle?.(zone as Element).getPropertyValue("--dup-slim") ?? ""); return n > 0 && n <= 1 ? n : 1; };
   const motion = new Motion<PoseKey>(REST);
   const tickLen = el.tick.getTotalLength?.() || 30;
   el.tick.style.strokeDasharray = String(tickLen);
@@ -152,10 +153,13 @@ export function createStage(parts: StageParts, opts: { calm?: boolean; manual?: 
     const v = motion.values;
     if (v.end >= 43) measure();
     const shape = shapeOf(v, delta);
-    const key = JSON.stringify([shape, v.inset]);
+    // a theme may slim the ring and the gap between the cells (--dup-slim, 1 = as in the video)
+    const slim = slimOf();
+    const inset = v.inset * slim;
+    const key = JSON.stringify([shape, inset]);
     if (key !== lastShape) {
       lastShape = key;
-      const [outer, inner] = outlines(shape, [0, -v.inset], 2);
+      const [outer, inner] = outlines(shape, [0, -inset], 2);
       lastPaths = { outer: pathOf(outer), inner: pathOf(inner) };
       el.ring.setAttribute("d", lastPaths.outer);
       el.inset.setAttribute("d", lastPaths.inner);
@@ -165,12 +169,12 @@ export function createStage(parts: StageParts, opts: { calm?: boolean; manual?: 
     el.dash.style.strokeDashoffset = String((DASH_PHASE - v.dashRun).toFixed(2));
     const base = v.fail > 0.001 ? `color-mix(in srgb, var(--dup-red-fill) ${v.fail * 100}%, var(--dup-fill))` : "var(--dup-fill)";
     zone.style.setProperty("--dup-fill-now", `color-mix(in srgb, ${base} ${(1 - v.tint) * 100}%, var(--dup-fill-over))`);
-    const gh = 3.8 * v.gap;
+    const gh = 3.8 * v.gap * slim;
     el.cl.setAttribute("width", String(300 + GAP_X - gh));
     el.cr.setAttribute("x", String(GAP_X + gh));
     el.cr.setAttribute("width", String(300 - GAP_X - gh));
     // the four corners where the two cells meet the gap are rounded (r = 4 u), like the cells of the video
-    const yt = CAPSULE_HALF_H - v.inset, r4 = 5, xl = GAP_X - gh, xr = GAP_X + gh;
+    const yt = CAPSULE_HALF_H - inset, r4 = 5, xl = GAP_X - gh, xr = GAP_X + gh;
     el.flare.setAttribute("d", v.gap > 0.001 ? `M${xl - r4} ${-yt}A${r4} ${r4} 0 0 1 ${xl} ${-yt + r4}V${-yt - 2}H${xl - r4}ZM${xr + r4} ${-yt}A${r4} ${r4} 0 0 0 ${xr} ${-yt + r4}V${-yt - 2}H${xr + r4}ZM${xl - r4} ${yt}A${r4} ${r4} 0 0 0 ${xl} ${yt - r4}V${yt + 2}H${xl - r4}ZM${xr + r4} ${yt}A${r4} ${r4} 0 0 1 ${xr} ${yt - r4}V${yt + 2}H${xr + r4}Z` : "");
     el.flare.style.opacity = String(v.gap);
     el.merged.style.opacity = String(1 - v.gap);

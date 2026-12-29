@@ -56,6 +56,7 @@ ok("what is drawn over the pill (the replay's hand) is drawn in the same units",
 // ---- the look
 ok("no px size at all but the 1 px hairline of the hidden status line (the one-scale rule)", !/(?<![\d.])(?!1px)\d+(\.\d+)?px/.test(UPLOAD_PILL_CSS.replace(/1px/g, "")), "px in the css");
 ok("the typeface is Inter 600 from the app's own folder, and the master file is in dsp-shared", UPLOAD_FONT_FILE === "/fonts/inter/inter-latin-600-normal.woff2" && existsSync(new URL("./fonts/inter/inter-latin-600-normal.woff2", import.meta.url)) && existsSync(new URL("./fonts/inter/OFL.txt", import.meta.url)) && !/https?:\/\//.test(UPLOAD_PILL_CSS));
+ok("the dark theme slims the ring and the gap (--dup-slim) and the light one keeps the video's", /--dup-slim:1;/.test(UPLOAD_PILL_CSS) && /--dup-slim:0\.4;/.test(UPLOAD_PILL_CSS));
 ok("the dark page has its own colours", /\[data-theme='dark'\] \.dup-zone\{/.test(UPLOAD_PILL_CSS) && /--dup-ring:#56c2ff/.test(UPLOAD_PILL_CSS));
 ok("a reduced-motion setting is read by the pill", /prefers-reduced-motion/.test(UPLOAD_PILL_CSS) && /prefers-reduced-motion: reduce/.test(read("./UploadPill.tsx")));
 ok("the replay plays the real pill (no second drawing): it only imports UploadPill and drives its stage", /import UploadPill from "\.\/UploadPill"/.test(read("./UploadPillReplay.tsx")) && /s\.drop\(/.test(read("./UploadPillReplay.tsx")) && /s\.complete\(/.test(read("./UploadPillReplay.tsx")) && !/<path d="M-29\.5/.test(read("./UploadPillReplay.tsx")));
