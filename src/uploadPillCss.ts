@@ -52,7 +52,6 @@ export const UPLOAD_PILL_CSS = `
 .dup-gapflare{fill:var(--dup-ring)}
 .dup-t{position:absolute;left:50%;top:50%;margin:0;white-space:nowrap;pointer-events:none;font-size:calc(var(--dup-u) * 24.7);line-height:calc(var(--dup-u) * 30);letter-spacing:calc(var(--dup-u) * -1.48);color:var(--dup-ink)}
 .dup-t[data-k='hint'],.dup-t[data-k='name'],.dup-t[data-k='done']{transform:translate(calc(var(--dup-u) * -59),calc(var(--dup-u) * -15.5))}
-.dup-t[data-k='name']{max-width:calc(var(--dup-u) * 170);overflow:hidden;text-overflow:ellipsis}
 .dup-t[data-k='done']{color:var(--dup-on-green);font-size:calc(var(--dup-u) * 22.2);letter-spacing:calc(var(--dup-u) * -0.38);transform:translate(calc(var(--dup-u) * (-37.5 + var(--dup-dx,0))),calc(var(--dup-u) * -15.5))}
 .dup-pct{position:absolute;left:50%;top:50%;margin:0;pointer-events:none;white-space:nowrap;font-size:calc(var(--dup-u) * 19.5);line-height:calc(var(--dup-u) * 24);letter-spacing:calc(var(--dup-u) * -0.4);font-variant-numeric:tabular-nums;transform:translate(calc(var(--dup-u) * var(--dup-px,0) - 50%),calc(var(--dup-u) * -93.6))}
 .dup-live{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

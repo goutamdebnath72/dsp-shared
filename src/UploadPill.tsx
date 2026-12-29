@@ -44,6 +44,15 @@ export interface UploadPillProps {
   children?: React.ReactNode;
 }
 
+/** A long file name is shortened HERE, in the text (the end of the base kept with its extension: "Screensho….png"), never by CSS `text-overflow: ellipsis`: the apps' shared truncation scroller turns every ellipsis-cut label under the pointer, and it would run the (hidden) name through the pill again and again (my bug report, 2026-12-29). */
+export const NAME_MAX = 14;
+export function fitName(name: string, max = NAME_MAX): string {
+  if (name.length <= max) return name;
+  const dot = name.lastIndexOf(".");
+  const ext = dot > 0 && name.length - dot <= 6 ? name.slice(dot) : "";
+  return name.slice(0, Math.max(1, max - ext.length - 1)).trimEnd() + "…" + ext;
+}
+
 const kindOf = (f: File): string => (/\.pdf$/i.test(f.name) || f.type === "application/pdf" ? "PDF" : (f.name.split(".").pop() ?? "FILE").slice(0, 4).toUpperCase());
 
 export default function UploadPill({ onFiles, accept, multiple, disabled, idleLabel = "Drop file to upload", overLabel = "Release to upload", doneLabel = "Uploaded", holdMs = 700, minSendMs = 1200, id, align = "center", look = "app", className, "aria-label": ariaLabel, stageRef, manual, sampleName, children }: UploadPillProps) {
@@ -88,7 +97,7 @@ export default function UploadPill({ onFiles, accept, multiple, disabled, idleLa
     clearResult();
     if (resetTimer.current) clearTimeout(resetTimer.current);
     const picked = multiple ? files : files.slice(0, 1);
-    const name = picked.length > 1 ? `${picked.length} files` : picked[0].name;
+    const name = picked.length > 1 ? `${picked.length} files` : fitName(picked[0].name);
     setShown({ name, kind: picked.length > 1 ? "FILES" : kindOf(picked[0]) });
     setPhase("taking");
     setStatus(`Uploading ${name}`);

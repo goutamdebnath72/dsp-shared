@@ -58,6 +58,11 @@ ok("no px size at all but the 1 px hairline of the hidden status line (the one-s
 ok("the typeface is Inter 600 from the app's own folder, and the master file is in dsp-shared", UPLOAD_FONT_FILE === "/fonts/inter/inter-latin-600-normal.woff2" && existsSync(new URL("./fonts/inter/inter-latin-600-normal.woff2", import.meta.url)) && existsSync(new URL("./fonts/inter/OFL.txt", import.meta.url)) && !/https?:\/\//.test(UPLOAD_PILL_CSS));
 ok("the dark theme slims the ring and the gap (--dup-slim) and the light one keeps the video's", /--dup-slim:1;/.test(UPLOAD_PILL_CSS) && /--dup-slim:0\.4;/.test(UPLOAD_PILL_CSS));
 ok("the video's own cream look is kept for the replay only (look=video) and the app look is the default", /data-look='video'/.test(UPLOAD_PILL_CSS) && /look = "app"/.test(read("./UploadPill.tsx")) && /look="video"/.test(read("./UploadPillReplay.tsx")));
+ok("no CSS ellipsis anywhere in the pill (the shared truncation scroller would turn the hidden name)", !/text-overflow/.test(UPLOAD_PILL_CSS));
+{
+  const { fitName } = await import("./UploadPill");
+  ok("a long file name is shortened in the text and keeps its extension", fitName("Screenshot 2026-12-28 at 10.png") === "Screensho….png" && fitName("a.png") === "a.png" && fitName("x".repeat(30)).length === 14);
+}
 ok("the dark page has its own colours", /\[data-theme='dark'\] \.dup-zone\{/.test(UPLOAD_PILL_CSS) && /--dup-ring:#56c2ff/.test(UPLOAD_PILL_CSS));
 ok("a reduced-motion setting is read by the pill", /prefers-reduced-motion/.test(UPLOAD_PILL_CSS) && /prefers-reduced-motion: reduce/.test(read("./UploadPill.tsx")));
 ok("the replay plays the real pill (no second drawing): it only imports UploadPill and drives its stage", /import UploadPill from "\.\/UploadPill"/.test(read("./UploadPillReplay.tsx")) && /s\.drop\(/.test(read("./UploadPillReplay.tsx")) && /s\.complete\(/.test(read("./UploadPillReplay.tsx")) && !/<path d="M-29\.5/.test(read("./UploadPillReplay.tsx")));
