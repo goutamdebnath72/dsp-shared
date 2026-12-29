@@ -56,7 +56,18 @@ ok("no fixed px size (a 1px hairline is fine)", !/(?<![\w.-])(?!1px)\d+(\.\d+)?p
 ok("no rem size outside the unit", !/(?<!--lgsw-u:\s)(?<!\d)\d*\.?\d+rem/.test(code.replace(/--lgsw-u:\s*[\d.]+rem/g, "")));
 ok("it needs no app token but the focus colour, which has a fallback", !/var\(--(?!lgsw)(?!color-primary-500, )/.test(code));
 ok("a person who wants less motion gets none of the squash", /prefers-reduced-motion[\s\S]*animation:\s*none/.test(code));
+ok("the lens slide has its layer ready before a press", /\.lgsw-lens \{[^}]*will-change:\s*transform/.test(css));
 ok("the two squash animations are one and the same", (() => { const f = (n: string) => css.match(new RegExp(`@keyframes lgsw-squash-${n} \\{([\\s\\S]*?)\\n\\}`))?.[1]; return !!f("a") && f("a") === f("b"); })());
+ok("the squash plays on a smooth curve: linear timing, many steps, speed never jumps and never stops half way (my request, 2026-12-29)", (() => {
+  const body = css.match(/@keyframes lgsw-squash-a \{([\s\S]*?)\n\}/)?.[1] ?? "";
+  const steps = [...body.matchAll(/([\d.]+)%\s*\{\s*scale:\s*([\d.]+)\s+([\d.]+)/g)].map((m) => ({ t: +m[1] / 100, x: +m[2], y: +m[3] }));
+  if (steps.length < 30 || !/lgsw-squash-a 0\.42s linear both/.test(css)) return false;
+  // the speed of the width between steps: it may change a little from step to step, but not jump (a jerk), and it may be (near) zero only at the turning points
+  const v = steps.slice(1).map((s, i) => (s.x - steps[i].x) / (s.t - steps[i].t));
+  const jump = Math.max(...v.slice(1).map((x, i) => Math.abs(x - v[i])));
+  const narrowest = Math.min(...steps.map((s) => s.x)), widest = Math.max(...steps.slice(10).map((s) => s.x));
+  return jump < 2 && Math.abs(narrowest - 0.64) < 0.005 && Math.abs(widest - 1.06) < 0.01 && steps[0].x === 1 && steps[steps.length - 1].x === 1;
+})());
 
 // ---- the component ----
 ok("the button is a switch and says on or off", tsx.includes('role="switch"') && tsx.includes("aria-checked"));
