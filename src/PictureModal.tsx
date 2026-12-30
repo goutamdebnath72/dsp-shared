@@ -63,7 +63,7 @@ export function PictureModal({ open, onOpenChange, width, height, title, caption
   return (
     <RadixDialog.Root open={open} onOpenChange={onOpenChange}>
       <RadixDialog.Portal>
-        <RadixDialog.Overlay data-picture-modal-overlay className="fixed inset-0 z-[100] bg-black/85 backdrop-blur-sm data-[state=open]:animate-[rise_0.18s_ease-out]" />
+        <RadixDialog.Overlay data-picture-modal-overlay className="dsp-scrim fixed inset-0 z-[100] backdrop-blur-sm data-[state=open]:animate-[rise_0.18s_ease-out]" />
         <RadixDialog.Content
           data-picture-modal
           aria-describedby={undefined}

@@ -1,0 +1,7 @@
+/* src/scrim.css   (dsp-shared)
+   THE DARK LAYER BEHIND EVERY WINDOW, the same in the three apps (my request, 2026-12-30): the announcement window's layer was a little too light over a light page, so one darker black (80 %) is set here once and every window's layer uses `dsp-scrim`
+   instead of its own bg-black/50, /60, /70, /80 or /85. To change the darkness of all windows, change --dsp-scrim here and nowhere else.
+   The rule is plain (not in a layer), so it wins over any colour a Tailwind class might still put on the same element.
+   `overscroll-behavior: contain` keeps a wheel turn on the layer from being passed on to the page. A window that uses this class must also lock the page (usePageScrollLock.ts); scrim.selftest.ts checks it. */
+:root { --dsp-scrim: rgb(0 0 0 / 0.8); }
+.dsp-scrim { background-color: var(--dsp-scrim); overscroll-behavior: contain; }

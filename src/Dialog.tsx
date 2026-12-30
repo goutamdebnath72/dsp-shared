@@ -17,7 +17,7 @@ export const DialogRoot = RadixDialog.Root;
 export const DialogTrigger = RadixDialog.Trigger;
 export const DialogClose = RadixDialog.Close;
 
-const OVERLAY = "fixed inset-0 z-50 bg-black/70 backdrop-blur-sm data-[state=open]:animate-[rise_0.18s_ease-out]";
+const OVERLAY = "dsp-scrim fixed inset-0 z-50 backdrop-blur-sm data-[state=open]:animate-[rise_0.18s_ease-out]";
 const WINDOW = "relative max-h-[90dvh] w-[min(36rem,calc(100vw-2rem))] overflow-y-auto rounded-[1.75rem] border border-line bg-card-solid p-6 text-ink shadow-[0_2rem_5rem_-1.25rem_rgb(0_0_0/0.45)] sm:p-7 lg:max-w-[calc(100vw-14.5rem)]";
 
 /** The window, which tells its frame how big the cross is (the frame is as wide as its window, so it cannot measure itself with container units): the cross follows the window's width as it changes. */

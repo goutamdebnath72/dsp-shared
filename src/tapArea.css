@@ -1,0 +1,20 @@
+/* src/tapArea.css   (dsp-shared)
+   A FINGER-SIZED HIT AREA FOR SMALL BUTTONS, the same in the three apps (my request, 2026-12-30, after the button-padding video).
+   A small button (clear cross, copy icon, round arrow, small text button) stays exactly as small as it looks, but on a touch screen it can be pressed anywhere inside a square of at least 3rem (48 px at the usual size, so both the Apple 44 and the Android 48 rule are met).
+   The extra area is an invisible ::after of the button; the look and the layout do not change. A mouse needs none (media query: pointer is coarse), so a desktop never gets overlapping areas between two small buttons side by side.
+   Put `dsp-tap` on the button. Buttons already 3rem or more do not need it. tapArea.selftest.ts checks every small button in the three apps.
+   The rules sit in the components layer, so a Tailwind `absolute`/`fixed`/`sticky` on the same button still wins over the `relative` here. */
+@media (pointer: coarse) {
+  @layer components {
+    .dsp-tap { position: relative; }
+    .dsp-tap::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: max(100%, 3rem);
+      height: max(100%, 3rem);
+      translate: -50% -50%;
+    }
+  }
+}

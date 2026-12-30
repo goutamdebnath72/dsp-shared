@@ -9,11 +9,11 @@
 // Do NOT put `once` on the buttons of a guided troubleshooting (the steps and answers a person presses again and again while the process is going on), nor on buttons that only open, close or switch something.
 
 import * as React from "react";
-import { Loader2 } from "lucide-react";
 import { cn } from "./cn";
 import { createPressGate, pressOnce } from "./pressGate";
 import { NeonStyle } from "./NeonStyle";
 import { NEON_CLASS } from "./neonCss";
+import { Spinner } from "./Spinner";
 
 export interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -49,7 +49,7 @@ const variantClasses: Record<NonNullable<ButtonProps["variant"]>, string> = {
 };
 
 const sizeClasses: Record<NonNullable<ButtonProps["size"]>, string> = {
-  sm: "h-9 rounded-xl px-3 text-sm gap-1.5",
+  sm: "dsp-tap h-9 rounded-xl px-3 text-sm gap-1.5",
   md: "h-11 rounded-2xl px-4 text-base gap-2",
   lg: "h-13 rounded-2xl px-6 text-base gap-2.5",
   icon: "size-11 rounded-2xl p-0",
@@ -102,7 +102,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         onClick={press}
       >
         {variant === "neon" && <NeonStyle />}
-        {(loading || running) && <Loader2 className="size-4 animate-spin" />}
+        {(loading || running) && <Spinner className="size-4" />}
         {children}
       </button>
     );

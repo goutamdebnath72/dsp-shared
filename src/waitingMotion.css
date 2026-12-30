@@ -1,0 +1,12 @@
+/* src/waitingMotion.css   (dsp-shared)
+   THE TWO LOOPING ANIMATIONS OF WAITING, written once for the three apps (my request, 2026-12-30): the turning arc of a busy button or card (Spinner.tsx) and the sliding bar along the top of a busy window (BusyBar.tsx).
+   Both are plain CSS animations of `transform`, the kind the browser's graphics hardware runs on its own, with no JavaScript counting frames. Speeds are the ones the apps already had (the arc turns once a second, the bar slides in 1.1 s).
+   For a person who asks for reduced motion they do not stop (a frozen arc would look like a hung page); they turn three times slower. */
+@keyframes dsp-spin { to { transform: rotate(360deg); } }
+@keyframes dsp-busy-slide { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
+.dsp-spinner { animation: dsp-spin 1s linear infinite; }
+.dsp-busybar-fill { animation: dsp-busy-slide 1.1s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .dsp-spinner { animation-duration: 3s; }
+  .dsp-busybar-fill { animation-duration: 3.3s; }
+}
