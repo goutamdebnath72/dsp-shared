@@ -130,5 +130,13 @@ ok("an event's tone colours its dot and the bar of the line; an event without on
 ok("the year button is as big and as raised as the Today button (both 45 u round tools), 16 u under it, and the day's name makes room, in rem units only", /\.dcal-yearbtn\{position:absolute;right:0;top:\$\{u\(16\)\}\}/.test(readFileSync(new URL("./dateCalendarCss.ts", import.meta.url), "utf8")) && /dcal-round dcal-tool dcal-raise dcal-yearbtn/.test(readFileSync(new URL("./DateCalendar.tsx", import.meta.url), "utf8")));
 
 ok("the month and the year under the day's name are easy to read: dark ink, larger than before, the month heavier than the year", (() => { const css = readFileSync(new URL("./dateCalendarCss.ts", import.meta.url), "utf8"); const size = Number(css.match(/\.dcal-meta \.dcal-label\{[^\n]*font-size:\$\{u\(([\d.]+)\)\}/)?.[1]); return size >= 18 && /\.dcal-meta \.dcal-label\{[^\n]*color:var\(--dc-ink\)/.test(css) && /\.dcal-label \.dcal-lm\{font-weight:580\}/.test(css); })());
+ok("followChip (People & Events only): the arrows and the month and year lists carry the chosen day along to the same day of the other month; without it (every date box) they only move the view", (() => {
+  const src = readFileSync(new URL("./DateCalendar.tsx", import.meta.url), "utf8");
+  return /followChip = false/.test(src) && /const travel = \(day: Ymd, byMonth: boolean\) => \{\n    if \(!followChip\) \{ go\(day\); return; \}/.test(src) && /const from = followChip \? sel : cursor;/.test(src) && !/<DateCalendar[^>]*followChip/.test(readFileSync(new URL("./CalendarPopover.tsx", import.meta.url), "utf8"));
+})());
+ok("followChip remembers the chosen day of the month: a short month shortens it only while shown, and a picked day, a week step or a typed day starts a new memory", (() => {
+  const src = readFileSync(new URL("./DateCalendar.tsx", import.meta.url), "utf8");
+  return /const wanted = React\.useRef<number \| null>\(null\)/.test(src) && /wanted\.current \?\? Number\(sel\.slice\(8, 10\)\)/.test(src) && /if \(want\) wanted\.current = want;/.test(src) && /wanted\.current = null;\n    setSlow\(false\);\n    setSel\(day\);/.test(src) && /wanted\.current = null; setSel\(value\)/.test(src);
+})());
 console.log(`calendar selftest: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

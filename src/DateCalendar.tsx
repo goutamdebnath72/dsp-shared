@@ -35,6 +35,8 @@ export interface DateCalendarProps {
   onAdd?: (day: Ymd) => void;
   /** Called with the day the card is on whenever the month it shows changes (and once at the start). */
   onNavigate?: (day: Ymd) => void;
+  /** the chosen day (the white chip) goes along when the arrows, the month list or the year list move the calendar: the same day of the other month/week (the last day if that month is shorter). Only for a calendar that is browsed (People & Events); a date box leaves it off, because a chosen day closes its window. */
+  followChip?: boolean;
   /** Gives the card a small round year button (full-year calendar); called with the year the card shows. */
   onYear?: (year: number) => void;
   defaultView?: CalendarView;
@@ -101,7 +103,7 @@ const YEARS_FROM = 1900;
 const YEARS_TO = 2100;
 const reducedMotion = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
-export default function DateCalendar({ value = "", onPick, min, max, events, onAdd, onNavigate, onYear, defaultView = "week", today, label = "Calendar", className }: DateCalendarProps) {
+export default function DateCalendar({ value = "", onPick, min, max, events, onAdd, onNavigate, followChip = false, onYear, defaultView = "week", today, label = "Calendar", className }: DateCalendarProps) {
   const now = today && isYmd(today) ? today : todayYmd();
   const first = React.useMemo(() => clampDay(isYmd(value) ? value : now, min, max), []); // eslint-disable-line react-hooks/exhaustive-deps
   const [view, setView] = React.useState<CalendarView>(defaultView);
@@ -115,10 +117,11 @@ export default function DateCalendar({ value = "", onPick, min, max, events, onA
   const months = pane === "months";
   const years = pane === "years";
   const wantFocus = React.useRef(false);
+  const wanted = React.useRef<number | null>(null); // the day of the month the person chose (see travel)
   const root = React.useRef<HTMLDivElement>(null);
 
   // a day the app sets from outside (the box was typed into while the calendar is open) is followed
-  React.useEffect(() => { if (isYmd(value) && value !== sel) { setSel(value); setCursor(value); } }, [value]); // eslint-disable-line react-hooks/exhaustive-deps
+  React.useEffect(() => { if (isYmd(value) && value !== sel) { wanted.current = null; setSel(value); setCursor(value); } }, [value]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const rows = React.useMemo(() => monthRows(cursor), [cursor]);
   const here = rowOfDay(rows, cursor);
@@ -161,13 +164,23 @@ export default function DateCalendar({ value = "", onPick, min, max, events, onA
 
   const pick = (day: Ymd) => {
     if (!inRange(day, min, max)) return;
+    wanted.current = null;
     setSlow(false);
     setSel(day);
     setCursor(day);
     onPick(day);
   };
   const go = (day: Ymd) => { setSlow(false); setCursor(clampDay(day, min, max)); };
-  const step = (dir: -1 | 1) => years ? scrollYears(dir) : go(months ? addMonths(cursor, dir * 12) : week ? addDays(cursor, dir * 7) : addMonths(cursor, dir));
+  // the arrows and the month/year lists: the chip goes along when the app asked for it (followChip), otherwise only the view moves
+  // the day of the month the person chose is remembered: 30 Dec, then February (28), then back in January it is 30 again (my request, 2026-12-30). A week step, a picked day or a day typed into the box starts a new memory.
+  const travel = (day: Ymd, byMonth: boolean) => {
+    if (!followChip) { go(day); return; }
+    const want = byMonth ? (wanted.current ?? Number(sel.slice(8, 10))) : 0;
+    const last = Number(addDays(addMonths(`${day.slice(0, 8)}01`, 1), -1).slice(8, 10));
+    pick(clampDay(want ? `${day.slice(0, 8)}${String(Math.min(want, last)).padStart(2, "0")}` : day, min, max));
+    if (want) wanted.current = want;
+  };
+  const step = (dir: -1 | 1) => years ? scrollYears(dir) : (() => { const from = followChip ? sel : cursor; travel(months ? addMonths(from, dir * 12) : week ? addDays(from, dir * 7) : addMonths(from, dir), months || !week); })();
   // pressing and holding an arrow keeps stepping (a date of birth is decades away); a key press (click without a pointer) steps once
   const stepNow = React.useRef(step);
   stepNow.current = step;
@@ -183,7 +196,7 @@ export default function DateCalendar({ value = "", onPick, min, max, events, onA
   const openMonths = () => { setSlow(true); setView("month"); setPane((p) => (p === "months" ? "days" : "months")); };
   const openYears = () => { setSlow(true); setView("month"); settling.current = true; setPane((p) => (p === "years" ? "days" : "years")); };
   // a year chosen goes on to the months of that year (year, then month, then day)
-  const chooseYear = (y: number) => { setSlow(false); setCursor(clampDay(addMonths(cursor, (y - Number(cursor.slice(0, 4))) * 12), min, max)); setPane("months"); };
+  const chooseYear = (y: number) => { const from = followChip ? sel : cursor; travel(addMonths(from, (y - Number(from.slice(0, 4))) * 12), true); setPane("months"); };
   const cursorYear = Number(cursor.slice(0, 4));
   // the app is told which month is shown (a new month only, not every day of it)
   const onNavigateNow = React.useRef(onNavigate);
@@ -208,7 +221,7 @@ export default function DateCalendar({ value = "", onPick, min, max, events, onA
     const stop = setTimeout(() => { settling.current = false; }, 1200);
     return () => { watch?.disconnect(); clearTimeout(stop); };
   }, [years]); // eslint-disable-line react-hooks/exhaustive-deps
-  const chooseMonth = (m: number) => { setSlow(false); setCursor(clampDay(addMonths(cursor, m - (Number(cursor.slice(5, 7)) - 1)), min, max)); setPane("days"); };
+  const chooseMonth = (m: number) => { const from = followChip ? sel : cursor; travel(addMonths(from, m - (Number(from.slice(5, 7)) - 1)), true); setPane("days"); };
   const monthAllowed = (m: number) => { const probe = addMonths(cursor, m - (Number(cursor.slice(5, 7)) - 1)); const first = `${probe.slice(0, 8)}01`; const last = addDays(addMonths(first, 1), -1); return inRange(first, min, max) || inRange(last, min, max) || (isYmd(min) && first < min && last > (max ?? "9999-12-31")); };
   const goToday = () => { const d = clampDay(now, min, max); if (inRange(now, min, max)) pick(d); else go(d); };
 
