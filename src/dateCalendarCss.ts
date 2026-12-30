@@ -5,7 +5,7 @@
 // it is 25rem wide on a normal screen and shrinks to fit a narrow or a short one. Colours and shadows are variables for the light and the dark look; the dark look follows [data-theme='dark'] (the switch every app already has).
 // The CSS is one string that DateCalendar puts in the page once (a <style href precedence> block), so an app needs no import line and no Tailwind class: the intranet (Tailwind 3), ESS and IMS (Tailwind 4) get the same card.
 
-const u = (n: number) => `calc(var(--dc-u) * ${n})`;
+export const u = (n: number) => `calc(var(--dc-u) * ${n})`;
 /** Where the numbers of the video are tuned: every length below is written as u(N), N being video pixels. */
 export const CALENDAR_CARD_WIDTH_U = 503;
 /** Rem per u on a normal screen: 25rem for a card of 503 u. */
