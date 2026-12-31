@@ -1,0 +1,13 @@
+/* src/activeCursor.css   (dsp-shared; imported by IMS, ESS and the intranet, right after disabledCursor.css)
+   THE CURSOR OF AN ACTIVE CONTROL, FOR ALL THREE APPS (my request, 2026-12-31): whatever can be pressed right now (a button, a link, a tab, a menu item, a switch, a checkbox, a radio, a file button, a summary) shows the hand, always, the same on every page of every app.
+   Before, only the buttons that carried the class cursor-pointer showed the hand and the others (a button made by hand, Tailwind 4 gives buttons the plain arrow) showed the arrow, so two buttons side by side did not agree.
+   The rule is written once here. It is plain (not in a layer), so it beats the arrow that the Tailwind base layer gives a button; its selector has no weight (:where), so a component's own class can still ask for another cursor.
+   Left alone on purpose: a control that is switched off (disabledCursor.css gives it the circle with a slash), and a control that asks for a special cursor with a Tailwind class (cursor-wait while it is busy, cursor-grab, cursor-text, cursor-move, cursor-zoom-in, and so on).
+   An explicit cursor-default or cursor-auto on a control does NOT count as special: that is the arrow this rule exists to remove. */
+:where(
+  button, summary, a[href], label[for],
+  [role="button"], [role="tab"], [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="option"], [role="switch"], [role="checkbox"], [role="radio"], [role="link"],
+  input:is([type="button"], [type="submit"], [type="reset"], [type="checkbox"], [type="radio"], [type="file"])
+):not(:is(:disabled, [aria-disabled="true"], [data-disabled], [class*="cursor-"]:not([class*="cursor-default"], [class*="cursor-auto"]))) {
+  cursor: pointer;
+}
