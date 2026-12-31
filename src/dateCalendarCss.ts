@@ -94,7 +94,7 @@ box-shadow:${u(-8)} ${u(-14)} ${u(24)} var(--dc-glow-near),${u(-18)} ${u(-26)} $
 .dcal-trough{position:relative;width:100%;padding-bottom:${u(GEO.trough.bottom)};border-radius:${u(34)}}
 .dcal-dow{font-family:"DSP Geist Mono",var(--font-mono,ui-monospace,SFMono-Regular,Menlo,Consolas,monospace);display:grid;grid-template-columns:repeat(7,1fr);height:${u(38)};padding-top:${u(13)};font-size:${u(10)};font-weight:500;letter-spacing:${u(.5)};text-align:center;line-height:${u(26)};color:var(--dc-faint)}
 .dcal-dow i{font-style:normal}
-.dcal-dow i:nth-child(n+6){color:var(--dc-accent);opacity:.75}
+.dcal-dow i:nth-child(7n+1),.dcal-dow i:nth-child(7n){color:var(--dc-accent);opacity:.75}
 .dcal-clip{position:relative;overflow:hidden;transition:height var(--dc-tr) cubic-bezier(.6,.1,.3,.9)}
 .dcal-pilltrack{position:absolute;left:0;top:${u(GEO.trough.top)};width:100%;height:0;transition:transform var(--dc-tr) cubic-bezier(.6,.1,.3,.9);pointer-events:none}
 .dcal-rows{position:relative;transition:transform var(--dc-tr) cubic-bezier(.6,.1,.3,.9)}

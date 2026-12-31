@@ -46,7 +46,7 @@ ${WIDEST_COLUMNS === 4 ? `.dcal.dyc .dyc-months{grid-template-columns:repeat(4,m
 .dyc-mname[data-now]{color:var(--dc-accent)}
 .dyc-dow{display:grid;grid-template-columns:repeat(7,1fr);height:${u(22)};font-family:"DSP Geist Mono",var(--font-mono,ui-monospace,SFMono-Regular,Menlo,Consolas,monospace);font-size:${u(10.5)};font-weight:500;letter-spacing:${u(.5)};text-align:center;line-height:${u(22)};color:var(--dc-off)}
 .dyc-dow i{font-style:normal}
-.dyc-dow i:nth-child(n+6){color:var(--dc-accent);opacity:.75}
+.dyc-dow i:nth-child(7n+1),.dyc-dow i:nth-child(7n){color:var(--dc-accent);opacity:.75}
 .dyc-grid{display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(6,${u(31)})}
 
 /* a day: the number, a dot of the colour of each holiday under it, today on a raised chip, and the name of the holiday in a bubble when it is hovered or reached by the keyboard */

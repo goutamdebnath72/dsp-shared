@@ -4,7 +4,7 @@
 // THE FULL-YEAR CALENDAR, the sibling of the month calendar DateCalendar (my request, 2026-12-30: next to the new month calendar the old full-year one looked ordinary and dull, so it is made again in the same design language).
 // One soft card: the year in big light numbers, what the year holds (how many days, and a key of the colours), the twelve months each pressed into the card with the week letters in small mono type, today on a raised chip, a dot of the right colour under every holiday and its name in a bubble on hover or focus,
 // and the list of the holidays below, each date on a raised chip. Hovering a holiday in the grid lights its row in the list and the other way round.
-// It takes the same events as the month calendar does (CalendarEvents: { "2026-01-26": [{ time: "Closed", title: "Republic Day", tone: "#ef4444" }] }): `time` is the kind of the day (the word in the key and the list), `tone` its colour. Events of another year are ignored. The weeks start on Monday, as in the month calendar.
+// It takes the same events as the month calendar does (CalendarEvents: { "2026-01-26": [{ time: "Closed", title: "Republic Day", tone: "#ef4444" }] }): `time` is the kind of the day (the word in the key and the list), `tone` its colour. Events of another year are ignored. The weeks start on Sunday, as in the month calendar.
 // The look: yearCalendarCss.ts on top of dateCalendarCss.ts (same colours, same "u" unit, light and dark). No Tailwind class and no import line in the app: the CSS comes with the component. A window around it (scrim, cross, Escape) is the app's own: the intranet's is YearCalendarWindow.tsx.
 // Props: year, events, order (the order of the kinds in the key), today (for tests and pictures), label, className.
 
@@ -31,7 +31,7 @@ export interface YearCalendarProps {
 /** The text of the list when the year holds nothing. */
 export const NO_HOLIDAYS = "No holidays listed for this year.";
 
-/** The cells of one month (0 = January): how many empty places before the 1st (the week starts on Monday) and the days. */
+/** The cells of one month (0 = January): how many empty places before the 1st (the week starts on Sunday) and the days. */
 export function monthCells(year: number, month: number): { blanks: number; days: Ymd[] } {
   const first = makeYmd(year, month + 1, 1);
   const length = dayOfMonth(addDays(makeYmd(year, month + 2, 1), -1));

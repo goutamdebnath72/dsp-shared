@@ -13,11 +13,11 @@ const read = (f: string) => readFileSync(new URL(f, import.meta.url), "utf8");
 const count = (text: string, re: RegExp) => (text.match(re) ?? []).length;
 
 // ---- the months
-ok("January 2026 starts on a Thursday: three empty places (Monday first)", monthCells(2026, 0).blanks === 3);
+ok("January 2026 starts on a Thursday: four empty places (Sunday first)", monthCells(2026, 0).blanks === 4);
 ok("January has 31 days", monthCells(2026, 0).days.length === 31);
 ok("February 2026 has 28 days, February 2028 has 29", monthCells(2026, 1).days.length === 28 && monthCells(2028, 1).days.length === 29);
-ok("a month starting on a Monday has no empty place (June 2026)", monthCells(2026, 5).blanks === 0);
-ok("a month starting on a Sunday has six (March 2026)", monthCells(2026, 2).blanks === 6);
+ok("a month starting on a Sunday has no empty place (March 2026)", monthCells(2026, 2).blanks === 0);
+ok("a month starting on a Saturday has six (August 2026)", monthCells(2026, 7).blanks === 6);
 ok("December ends on the 31st, in the same year", monthCells(2026, 11).days.at(-1) === "2026-12-31");
 const year = Array.from({ length: 12 }, (_, m) => monthCells(2026, m).days.length).reduce((a, b) => a + b, 0);
 ok("a year of 365 days (366 in a leap year)", year === 365 && Array.from({ length: 12 }, (_, m) => monthCells(2028, m).days.length).reduce((a, b) => a + b, 0) === 366);
@@ -57,7 +57,7 @@ ok("the list has a row for each day, each with a chip", count(html, /class="dyc-
 ok("events of other years are not drawn", !/Christmas Day|New Year</.test(html));
 ok("a year without events says so", renderToStaticMarkup(<YearCalendar year={2026} today="2026-12-30" />).includes(NO_HOLIDAYS));
 ok("the two styles are put in the page once each, by name (shared with the month calendar's)", count(page, /dsp-date-calendar/g) === 1 && count(page, /dsp-year-calendar/g) === 1 && count(page, /<style/g) === 1);
-ok("the weeks start on Monday (M T W T F S S)", /<div class="dyc-dow" aria-hidden="true"><i>M<\/i><i>T<\/i><i>W<\/i><i>T<\/i><i>F<\/i><i>S<\/i><i>S<\/i>/.test(html));
+ok("the weeks start on Sunday (S M T W T F S)", /<div class="dyc-dow" aria-hidden="true"><i>S<\/i><i>M<\/i><i>T<\/i><i>W<\/i><i>T<\/i><i>F<\/i><i>S<\/i>/.test(html));
 
 // ---- the style
 const css = YEAR_CALENDAR_CSS;

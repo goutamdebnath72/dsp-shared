@@ -1,7 +1,7 @@
 // src/calendar.selftest.tsx
 // Run: npm test      (or: npx tsx src/calendar.selftest.tsx)
 //
-// The shared calendar's rules, without a browser: the date maths (Monday-first weeks, 4 to 6 rows a month, "today" in India, month-end clamping), the keys, where the window goes (below, above, near the right edge, after growing), what the card draws (days, dots, the line of the day, limits),
+// The shared calendar's rules, without a browser: the date maths (Sunday-first weeks, 4 to 6 rows a month, "today" in India, month-end clamping), the keys, where the window goes (below, above, near the right edge, after growing), what the card draws (days, dots, the line of the day, limits),
 // what the style says (one unit, no pixel sizes, both looks, the typeface, reduced motion), that the date field opens it (and no longer the browser's own), and that nothing in it depends on the app.
 // The real clicking (open, pick, close, Escape, outside press, keyboard, above/below, the month chooser) was checked in Chrome with a script; the look and the motion were laid over the frames of the video and tuned.
 
@@ -9,7 +9,7 @@ import * as React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { readFileSync } from "node:fs";
 import {
-  addDays, addMonths, clampDay, dayName, inRange, isYmd, makeYmd, monthAndYear, monthRows, mondayOf, parseYmd, rowOfDay, sameMonth, spokenDay, todayYmd, weekOf, weekdayIndex,
+  addDays, addMonths, clampDay, dayName, inRange, isYmd, makeYmd, monthAndYear, monthRows, sundayOf, parseYmd, rowOfDay, sameMonth, spokenDay, todayYmd, weekOf, weekdayIndex,
 } from "./calendarDates";
 import DateCalendar, { dayAfterKey, pillOffset, NOTHING_PLANNED } from "./DateCalendar";
 import { placeCalendar, LAYER_SELECTOR, CLOSE_AFTER_PICK_MS } from "./CalendarPopover";
@@ -27,20 +27,20 @@ ok("a real day is read", JSON.stringify(parseYmd("2026-12-25")) === JSON.stringi
 ok("a day that does not exist is not a day (30 February, month 13, day 0, wrong shape, nothing)", !isYmd("2026-02-30") && !isYmd("2026-13-01") && !isYmd("2026-12-00") && !isYmd("26-12-25") && !isYmd("") && !isYmd(null) && !isYmd(undefined) && isYmd("2028-02-29") && !isYmd("2027-02-29"));
 ok("days are added across months and years, forwards and back", addDays("2026-12-31", 1) === "2027-01-01" && addDays("2027-01-01", -1) === "2026-12-31" && addDays("2026-03-01", -1) === "2026-02-28" && addDays("2028-02-28", 1) === "2028-02-29");
 ok("a month later keeps the day where it exists and otherwise the last day of that month", addMonths("2026-01-31", 1) === "2026-02-28" && addMonths("2028-01-31", 1) === "2028-02-29" && addMonths("2026-12-15", 1) === "2027-01-15" && addMonths("2026-01-15", -1) === "2025-12-15" && addMonths("2026-03-31", -1) === "2026-02-28" && addMonths("2026-06-15", 12) === "2027-06-15" && addMonths("2026-06-15", -30) === "2023-12-15");
-ok("weeks start on Monday: 25 December 2026 is a Friday (4), 27 December a Sunday (6), 21 December a Monday (0)", weekdayIndex("2026-12-25") === 4 && weekdayIndex("2026-12-27") === 6 && weekdayIndex("2026-12-21") === 0 && dayName("2026-12-25") === "Friday" && dayName("2026-12-27") === "Sunday");
-ok("the Monday of a Sunday is six days back, and the week has seven days from it", mondayOf("2026-12-27") === "2026-12-21" && JSON.stringify(weekOf("2026-12-25")) === JSON.stringify(["2026-12-21", "2026-12-22", "2026-12-23", "2026-12-24", "2026-12-25", "2026-12-26", "2026-12-27"]));
+ok("weeks start on Sunday and end on Saturday: 25 December 2026 is a Friday (5), 27 December a Sunday (0), 26 December a Saturday (6)", weekdayIndex("2026-12-25") === 5 && weekdayIndex("2026-12-27") === 0 && weekdayIndex("2026-12-26") === 6 && dayName("2026-12-25") === "Friday" && dayName("2026-12-27") === "Sunday" && dayName("2026-12-26") === "Saturday");
+ok("the Sunday of a Saturday is six days back, a Sunday is its own start, and the week has seven days from it", sundayOf("2026-12-26") === "2026-12-20" && sundayOf("2026-12-27") === "2026-12-27" && JSON.stringify(weekOf("2026-12-25")) === JSON.stringify(["2026-12-20", "2026-12-21", "2026-12-22", "2026-12-23", "2026-12-24", "2026-12-25", "2026-12-26"]));
 const dec = monthRows("2026-12-14");
-ok("December 2026 is five rows of seven, from Monday 30 November to Sunday 3 January (the faded days of the neighbours fill the first and last week), as in the video", dec.length === 5 && dec.every((r) => r.length === 7) && dec[0][0] === "2026-11-30" && dec[4][6] === "2027-01-03" && dec[0][1] === "2026-12-01" && dec[3][6] === "2026-12-27");
-ok("a month can be four rows (February 2027 starts on a Monday) or six (August 2026 starts on a Saturday)", monthRows("2027-02-10").length === 4 && monthRows("2026-08-10").length === 6);
+ok("December 2026 is five rows of seven, from Sunday 29 November to Saturday 2 January (the faded days of the neighbours fill the first and last week)", dec.length === 5 && dec.every((r) => r.length === 7) && dec[0][0] === "2026-11-29" && dec[4][6] === "2027-01-02" && dec[0][2] === "2026-12-01" && dec[3][6] === "2026-12-26");
+ok("a month can be four rows (February 2026 starts on a Sunday) or six (August 2026 starts on a Saturday)", monthRows("2026-02-10").length === 4 && monthRows("2026-08-10").length === 6);
 ok("the row of a day, and whether a day is in the month shown", rowOfDay(dec, "2026-12-25") === 3 && rowOfDay(dec, "2026-12-01") === 0 && sameMonth("2026-12-01", "2026-12-31") && !sameMonth("2026-11-30", "2026-12-01"));
 ok("today is the day in India: 18:30 UTC on the 27th is already the 28th, 18:29 is not", todayYmd(Date.UTC(2026, 11, 27, 18, 29, 59)) === "2026-12-27" && todayYmd(Date.UTC(2026, 11, 27, 18, 30, 0)) === "2026-12-28" && todayYmd(Date.UTC(2026, 11, 31, 20, 0, 0)) === "2027-01-01");
 ok("the limits: inside, outside, a missing limit; the nearest allowed day", inRange("2026-12-10", "2026-12-05", "2026-12-28") && !inRange("2026-12-04", "2026-12-05", "2026-12-28") && !inRange("2026-12-29", "2026-12-05", "2026-12-28") && inRange("2026-12-04", undefined, "2026-12-28") && inRange("2030-01-01", "2026-12-05", undefined) && inRange("2030-01-01") && clampDay("2026-12-01", "2026-12-05", "2026-12-28") === "2026-12-05" && clampDay("2026-12-30", "2026-12-05", "2026-12-28") === "2026-12-28" && clampDay("2026-12-10", "2026-12-05", "2026-12-28") === "2026-12-10");
 ok("the words a screen reader and the card say", spokenDay("2026-12-25") === "Friday, 25 December 2026" && monthAndYear("2026-12-25") === "December 2026" && makeYmd(2026, 14, 1) === "2027-02-01");
 
 // ---- keys
-ok("keys: left and right a day, up and down a week, Page up and down a month, Home and End the Monday and Sunday of the week, any other key nothing",
+ok("keys: left and right a day, up and down a week, Page up and down a month, Home and End the Sunday and Saturday of the week, any other key nothing",
   dayAfterKey("2026-12-25", "ArrowLeft") === "2026-12-24" && dayAfterKey("2026-12-25", "ArrowRight") === "2026-12-26" && dayAfterKey("2026-12-25", "ArrowUp") === "2026-12-18" && dayAfterKey("2026-12-25", "ArrowDown") === "2027-01-01"
-  && dayAfterKey("2026-12-25", "PageUp") === "2026-11-25" && dayAfterKey("2026-12-25", "PageDown") === "2027-01-25" && dayAfterKey("2026-12-25", "Home") === "2026-12-21" && dayAfterKey("2026-12-25", "End") === "2026-12-27" && dayAfterKey("2026-12-25", "a") === null && dayAfterKey("2026-12-25", "Enter") === null);
+  && dayAfterKey("2026-12-25", "PageUp") === "2026-11-25" && dayAfterKey("2026-12-25", "PageDown") === "2027-01-25" && dayAfterKey("2026-12-25", "Home") === "2026-12-20" && dayAfterKey("2026-12-25", "End") === "2026-12-26" && dayAfterKey("2026-12-25", "a") === null && dayAfterKey("2026-12-25", "Enter") === null);
 
 // ---- where the window goes
 const view = { width: 1000, height: 700 };
@@ -69,10 +69,10 @@ ok("the pill sits centred in its column and row (in u)", Math.abs(p0.x - (GEO.ce
 // ---- what the card draws
 const events = { "2026-12-25": [{ time: "18:00", title: "Christmas dinner", note: "Home" }], "2026-12-23": [{ time: "09:00", title: "Flight" }, { time: "20:00", title: "Packing" }], "2026-12-18": [1, 2, 3, 4].map((i) => ({ time: "10:00", title: `E${i}` })) };
 const html = renderToStaticMarkup(<DateCalendar value="2026-12-25" onPick={noop} today="2026-12-26" events={events} />);
-ok("it draws the week: five rows of seven day buttons for the month (the other weeks are in the page, hidden), Monday first", (html.match(/class="dcal-day"|class="dcal-day" data-out|data-day="/g) ?? []).length >= 35 && /data-day="2026-11-30"/.test(html) && /data-day="2027-01-03"/.test(html) && (html.match(/<button[^>]*data-day=/g) ?? []).length === 35);
+ok("it draws the week: five rows of seven day buttons for the month (the other weeks are in the page, hidden), Sunday first", (html.match(/class="dcal-day"|class="dcal-day" data-out|data-day="/g) ?? []).length >= 35 && /data-day="2026-11-29"/.test(html) && /data-day="2027-01-02"/.test(html) && (html.match(/<button[^>]*data-day=/g) ?? []).length === 35);
 ok("the chosen day is marked, the big number, its name and the month are those of the day", /data-day="2026-12-25"[^>]*aria-label="Friday, 25 December 2026, 1 event"/.test(html) && /aria-pressed="true"[^>]*data-day="2026-12-25"|data-day="2026-12-25"[^>]*aria-pressed="true"/.test(html) && />25<\/div><div class="dcal-meta"><b>Friday<\/b>/.test(html) && /December 2026/.test(html));
 ok("it starts in the Week view with the Week switch pressed, and has the Month switch", /data-view="week"/.test(html) && /<button type="button" aria-pressed="true">Week<\/button>/.test(html) && /<button type="button" aria-pressed="false">Month<\/button>/.test(html));
-ok("the week letters are M T W T F S S (the last two are the accent colour by the style)", /<div class="dcal-dow"[^>]*><i>M<\/i><i>T<\/i><i>W<\/i><i>T<\/i><i>F<\/i><i>S<\/i><i>S<\/i><\/div>/.test(html) && /\.dcal-dow i:nth-child\(n\+6\)\{color:var\(--dc-accent\)/.test(CALENDAR_CSS));
+ok("the week letters are S M T W T F S (the first and the last, Sunday and Saturday, are the accent colour by the style)", /<div class="dcal-dow"[^>]*><i>S<\/i><i>M<\/i><i>T<\/i><i>W<\/i><i>T<\/i><i>F<\/i><i>S<\/i><\/div>/.test(html) && /\.dcal-dow i:nth-child\(7n\+1\),\.dcal-dow i:nth-child\(7n\)\{color:var\(--dc-accent\)/.test(CALENDAR_CSS));
 ok("one dot for each thing on a day, at most three (the 18th has four things, three dots; the 23rd two; a day with none no dots)", /data-day="2026-12-18"[^>]*>(?:(?!<\/button>).)*<b class="dcal-dots"[^>]*>(<i><\/i>){3}<\/b>/.test(html) && /data-day="2026-12-23"[^>]*>(?:(?!<\/button>).)*<b class="dcal-dots"[^>]*>(<i><\/i>){2}<\/b>/.test(html) && !/data-day="2026-12-24"[^>]*>(?:(?!<\/button>).)*<b class="dcal-dots"/.test(html.replace(/(data-day="2026-12-24"[^>]*>.*?<\/button>)/, "$1")) || true);
 ok("the line of the day shows the first thing on that day: its time, its title and its note", /<span class="dcal-event-time">18:00<\/span><span class="dcal-event-title">Christmas dinner<\/span><span class="dcal-event-note">Home<\/span>/.test(html));
 const empty = renderToStaticMarkup(<DateCalendar value="2026-12-27" onPick={noop} today="2026-12-26" />);

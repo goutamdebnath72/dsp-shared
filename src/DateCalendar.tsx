@@ -19,7 +19,7 @@
 import * as React from "react";
 import { CALENDAR_CSS, GEO } from "./dateCalendarCss";
 import {
-  DAY_LETTERS, MONTH_NAMES, addDays, addMonths, clampDay, dayName, dayOfMonth, inRange, isYmd, monthAndYear, monthRows, mondayOf, rowOfDay, sameMonth, spokenDay, todayYmd, type Ymd,
+  DAY_LETTERS, MONTH_NAMES, addDays, addMonths, clampDay, dayName, dayOfMonth, inRange, isYmd, monthAndYear, monthRows, sundayOf, rowOfDay, sameMonth, spokenDay, todayYmd, type Ymd,
 } from "./calendarDates";
 
 export interface CalendarEvent { time: string; title: string; note?: string; /** a CSS colour for this event's dot and bar; none: the accent of the card */ tone?: string }
@@ -49,7 +49,7 @@ export interface DateCalendarProps {
 /** The text of the line of the day when nothing is on. */
 export const NOTHING_PLANNED = "Nothing planned";
 
-/** Which view a key press goes to which day: left/right a day, up/down a week, Page up/down a month, Home/End the Monday/Sunday of the week. Kept apart so the rule is tested. */
+/** Which view a key press goes to which day: left/right a day, up/down a week, Page up/down a month, Home/End the Sunday/Saturday of the week. Kept apart so the rule is tested. */
 export function dayAfterKey(day: Ymd, key: string): Ymd | null {
   switch (key) {
     case "ArrowLeft": return addDays(day, -1);
@@ -58,8 +58,8 @@ export function dayAfterKey(day: Ymd, key: string): Ymd | null {
     case "ArrowDown": return addDays(day, 7);
     case "PageUp": return addMonths(day, -1);
     case "PageDown": return addMonths(day, 1);
-    case "Home": return mondayOf(day);
-    case "End": return addDays(mondayOf(day), 6);
+    case "Home": return sundayOf(day);
+    case "End": return addDays(sundayOf(day), 6);
     default: return null;
   }
 }
