@@ -1,6 +1,6 @@
 // src/truncation.selftest.ts
 // Run: npm test      (or: npx tsx src/truncation.selftest.ts)
-import { isCutOff, readableText, TRUNCATION_CSS, LIVE_ATTR, type BoxFacts } from "./truncation";
+import { isCutOff, isHold, HOLD_MS, HOLD_SLOP_PX, readableText, TRUNCATION_CSS, LIVE_ATTR, type BoxFacts } from "./truncation";
 
 let pass = 0, fail = 0;
 const ok = (name: string, cond: boolean, detail = "") => { if (cond) pass++; else { fail++; console.log(`FAIL ${name}${detail ? ` (${detail})` : ""}`); } };
@@ -16,5 +16,8 @@ ok("a clamp to several lines is left alone", !isCutOff({ ...truncate, display: "
 ok("a pre line cut by an ellipsis counts", isCutOff({ ...truncate, whiteSpace: "pre" }));
 ok("white space runs become one space", readableText("  Pending \n   Incidents  ") === "Pending Incidents" && readableText(null) === "");
 ok("the hiding rule names the attribute and the letters only", TRUNCATION_CSS.includes(LIVE_ATTR) && TRUNCATION_CSS.includes("transparent"));
+ok("an ordinary click is not a hold", !isHold(120, 0));
+ok("a hold that long and that still freezes", isHold(HOLD_MS, 0) && isHold(HOLD_MS + 500, HOLD_SLOP_PX));
+ok("a long press that drifts is a drag, not a hold", !isHold(HOLD_MS + 500, HOLD_SLOP_PX + 1));
 console.log(`${pass} passed, ${fail} failed`);
 if (fail) process.exit(1);
